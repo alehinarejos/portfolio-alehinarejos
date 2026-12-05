@@ -229,7 +229,17 @@ export function TopNavbar({
                         onClick={() => onChangeTheme(thm)}
                         className={`popover-seg-btn ${theme === thm ? 'active' : ''}`}
                       >
-                        {thm === 'liquid' ? 'Obsidian' : thm === 'slate' ? 'Slate' : 'Frost'}
+                        {thm === 'liquid'
+                          ? lang === 'en'
+                            ? 'Black'
+                            : 'Negro'
+                          : thm === 'slate'
+                          ? lang === 'en'
+                            ? 'Carbon'
+                            : 'Carbón'
+                          : lang === 'en'
+                          ? 'Light'
+                          : 'Claro'}
                       </button>
                     ))}
                   </div>
@@ -238,18 +248,26 @@ export function TopNavbar({
                 <div className="popover-section">
                   <span className="popover-label">{t.accent}</span>
                   <div className="popover-swatches">
-                    {(['cyan', 'purple', 'orange', 'emerald', 'white'] as AccentMode[]).map((acc) => (
-                      <button
-                        key={acc}
-                        type="button"
-                        onClick={() => onChangeAccent(acc)}
-                        className={`popover-swatch-btn ${accent === acc ? 'active' : ''}`}
-                        title={acc.toUpperCase()}
-                      >
-                        <span className={`accent-btn-indicator ${acc}`} />
-                        <span>{acc}</span>
-                      </button>
-                    ))}
+                    {(['white', 'cyan', 'purple', 'orange', 'emerald'] as AccentMode[]).map((acc) => {
+                      const label =
+                        acc === 'white'
+                          ? lang === 'en'
+                            ? 'Neutral'
+                            : 'Neutro'
+                          : acc;
+                      return (
+                        <button
+                          key={acc}
+                          type="button"
+                          onClick={() => onChangeAccent(acc)}
+                          className={`popover-swatch-btn ${accent === acc ? 'active' : ''}`}
+                          title={label.toUpperCase()}
+                        >
+                          <span className={`accent-btn-indicator ${acc}`} />
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

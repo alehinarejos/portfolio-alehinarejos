@@ -5,35 +5,35 @@
 :root,
 body.theme-liquid,
 body.theme-dark {
-  --bg-primary: #04060b;
-  --bg-elevated: rgba(14, 18, 28, 0.68);
-  --bg-glass: rgba(12, 16, 26, 0.68);
-  --bg-glass-card: rgba(15, 20, 32, 0.56);
-  --bg-glass-card-hover: rgba(20, 27, 42, 0.76);
+  --bg-primary: #000000;
+  --bg-elevated: rgba(11, 11, 13, 0.84);
+  --bg-glass: rgba(10, 10, 12, 0.78);
+  --bg-glass-card: rgba(12, 12, 14, 0.74);
+  --bg-glass-card-hover: rgba(18, 18, 22, 0.88);
   --bg-surface-inset: rgba(255, 255, 255, 0.035);
-  --bg-input: rgba(6, 9, 15, 0.65);
-  --bg-code: rgba(4, 7, 13, 0.78);
-  --glass-specular: rgba(255, 255, 255, 0.12);
-  --glass-specular-hover: rgba(255, 255, 255, 0.24);
-  --border-color: rgba(255, 255, 255, 0.085);
-  --border-hover: rgba(255, 255, 255, 0.20);
-  --grid-line-color: rgba(255, 255, 255, 0.045);
+  --bg-input: rgba(8, 8, 10, 0.88);
+  --bg-code: #060608;
+  --glass-specular: rgba(255, 255, 255, 0.08);
+  --glass-specular-hover: rgba(255, 255, 255, 0.16);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.18);
+  --grid-line-color: rgba(255, 255, 255, 0.035);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --headline-grad-end: #94a3b8;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --headline-grad-end: #71717a;
 
-  --accent-color: #38bdf8;
-  --accent-rgb: 56, 189, 248;
-  --accent-contrast: #04070d;
+  --accent-color: #d4d4d8;
+  --accent-rgb: 212, 212, 216;
+  --accent-contrast: #09090b;
 
-  --btn-solid-bg: #ffffff;
-  --btn-solid-text: #050810;
+  --btn-solid-bg: #fafafa;
+  --btn-solid-text: #09090b;
 
-  --glass-blur: blur(22px) saturate(180%);
-  --glass-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.55);
-  --glass-shadow-hover: 0 20px 48px -10px rgba(0, 0, 0, 0.7);
+  --glass-blur: blur(22px) saturate(140%);
+  --glass-shadow: 0 14px 40px -10px rgba(0, 0, 0, 0.75);
+  --glass-shadow-hover: 0 22px 52px -12px rgba(0, 0, 0, 0.88);
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
   --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
@@ -42,18 +42,18 @@ body.theme-dark {
   --transition-speed: 0.26s;
 }
 
-/* Slate Matte Theme */
+/* Carbon Matte Theme */
 body.theme-slate {
-  --bg-primary: #0c1018;
-  --bg-elevated: rgba(20, 26, 40, 0.72);
-  --bg-glass: rgba(18, 24, 37, 0.72);
-  --bg-glass-card: rgba(21, 28, 43, 0.62);
-  --bg-glass-card-hover: rgba(28, 37, 56, 0.80);
+  --bg-primary: #0a0a0c;
+  --bg-elevated: rgba(18, 18, 21, 0.84);
+  --bg-glass: rgba(16, 16, 19, 0.78);
+  --bg-glass-card: rgba(19, 19, 23, 0.72);
+  --bg-glass-card-hover: rgba(26, 26, 31, 0.86);
   --bg-surface-inset: rgba(255, 255, 255, 0.045);
-  --bg-input: rgba(10, 14, 22, 0.65);
-  --bg-code: rgba(8, 12, 20, 0.80);
+  --bg-input: rgba(12, 12, 15, 0.85);
+  --bg-code: #09090b;
   --border-color: rgba(255, 255, 255, 0.10);
-  --grid-line-color: rgba(255, 255, 255, 0.05);
+  --grid-line-color: rgba(255, 255, 255, 0.042);
 }
 
 /* Frost Light Theme (Clean Apple visionOS Daylight) */
@@ -131,13 +131,13 @@ body.theme-frost.accent-emerald {
 }
 
 body.accent-white {
-  --accent-color: #f8fafc;
-  --accent-rgb: 248, 250, 252;
-  --accent-contrast: #050810;
+  --accent-color: #d4d4d8;
+  --accent-rgb: 212, 212, 216;
+  --accent-contrast: #09090b;
 }
 body.theme-frost.accent-white {
-  --accent-color: #0f172a;
-  --accent-rgb: 15, 23, 42;
+  --accent-color: #18181b;
+  --accent-rgb: 24, 24, 27;
   --accent-contrast: #ffffff;
 }
 
@@ -351,9 +351,9 @@ body {
   left: 0;
   right: 0;
   z-index: 900;
-  background: rgba(4, 6, 11, 0.45);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
   border-bottom: 1px solid transparent;
   transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   animation: navSlideIn 0.55s var(--ease-out-expo) both;
@@ -413,7 +413,7 @@ body.theme-light .top-glass-navbar {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--accent-color), rgba(var(--accent-rgb), 0.45));
+  background: linear-gradient(135deg, var(--accent-color), rgba(var(--accent-rgb), 0.72));
   color: var(--accent-contrast);
   font-family: var(--font-mono);
   font-size: 0.74rem;
@@ -422,7 +422,7 @@ body.theme-light .top-glass-navbar {
   align-items: center;
   justify-content: center;
   letter-spacing: -0.03em;
-  box-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.35);
+  box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.2);
 }
 
 .brand-monogram.small {
@@ -871,7 +871,7 @@ body.theme-light .top-glass-navbar {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.03em;
-  background: linear-gradient(95deg, var(--text-primary) 15%, var(--accent-color) 65%, var(--headline-grad-end) 100%);
+  background: linear-gradient(180deg, var(--text-primary) 0%, var(--headline-grad-end) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 16px;
@@ -1259,9 +1259,9 @@ body.theme-frost .project-render-container {
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  background: #070a11;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  background: #050506;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
   transition: transform 0.5s var(--ease-out-expo);
 }
 
@@ -1275,8 +1275,8 @@ body.theme-frost .project-render-container {
   justify-content: space-between;
   gap: 10px;
   padding: 8px 12px;
-  background: #0f1420;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0b0b0d;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .traffic-lights {
@@ -2764,12 +2764,12 @@ body.theme-frost .github-live-pill {
 }
 
 .dashboard-whatsapp-bar {
-  border-color: rgba(37, 211, 102, 0.28);
+  border-color: var(--border-color);
 }
 
 .dashboard-whatsapp-bar:hover {
-  border-color: #25d366;
-  background: rgba(37, 211, 102, 0.08);
+  border-color: rgba(37, 211, 102, 0.55);
+  background: rgba(37, 211, 102, 0.05);
   transform: translateY(-2px);
 }
 

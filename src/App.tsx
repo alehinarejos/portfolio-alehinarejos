@@ -59,16 +59,16 @@ interface CommandActionItem {
 
 function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem('portfolio-theme');
+    const saved = localStorage.getItem('portfolio-theme-v2');
     if (saved === 'slate') return 'slate';
-    if (saved === 'frost' || saved === 'light') return 'frost';
+    if (saved === 'frost') return 'frost';
     return 'liquid';
   });
 
   const [accent, setAccent] = useState<AccentMode>(() => {
-    const saved = localStorage.getItem('portfolio-accent') as AccentMode;
-    if (['cyan', 'purple', 'orange', 'emerald', 'white'].includes(saved)) return saved;
-    return 'cyan';
+    const saved = localStorage.getItem('portfolio-accent-v2') as AccentMode;
+    if (['white', 'cyan', 'purple', 'orange', 'emerald'].includes(saved)) return saved;
+    return 'white';
   });
 
   const [lang, setLang] = useState<Language>(() => {
@@ -103,20 +103,10 @@ function App() {
   const [activeCommandIdx, setActiveCommandIdx] = useState(0);
   const commandListRef = useRef<HTMLDivElement | null>(null);
 
-  // Sync system color scheme only if user hasn't explicitly chosen one
-  useEffect(() => {
-    const saved = localStorage.getItem('portfolio-theme');
-    if (saved) return;
-    const mq = window.matchMedia('(prefers-color-scheme: light)');
-    const onChange = (e: MediaQueryListEvent) => setTheme(e.matches ? 'frost' : 'liquid');
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-
   useEffect(() => {
     document.body.classList.remove('theme-liquid', 'theme-slate', 'theme-frost', 'theme-light', 'theme-dark');
     document.body.classList.add(`theme-${theme}`);
-    localStorage.setItem('portfolio-theme', theme);
+    localStorage.setItem('portfolio-theme-v2', theme);
   }, [theme]);
 
   useEffect(() => {
@@ -128,7 +118,7 @@ function App() {
       'accent-white'
     );
     document.body.classList.add(`accent-${accent}`);
-    localStorage.setItem('portfolio-accent', accent);
+    localStorage.setItem('portfolio-accent-v2', accent);
   }, [accent]);
 
   // Global ⌘K / Ctrl+K listener
@@ -338,7 +328,7 @@ function App() {
       },
       {
         group: themeGroup,
-        label: 'Theme · Obsidian Dark',
+        label: lang === 'en' ? 'Theme · Pure Black (Default)' : 'Tema · Negro Puro (Por defecto)',
         icon: <Moon size={14} />,
         action: () => {
           setTheme('liquid');
@@ -348,7 +338,7 @@ function App() {
       },
       {
         group: themeGroup,
-        label: 'Theme · Slate Matte',
+        label: lang === 'en' ? 'Theme · Carbon Slate' : 'Tema · Gris Carbón',
         icon: <Laptop size={14} />,
         action: () => {
           setTheme('slate');
@@ -358,7 +348,7 @@ function App() {
       },
       {
         group: themeGroup,
-        label: 'Theme · Frost Light',
+        label: lang === 'en' ? 'Theme · Frost Light' : 'Tema · Claro Cristal',
         icon: <Sun size={14} />,
         action: () => {
           setTheme('frost');

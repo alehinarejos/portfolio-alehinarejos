@@ -6,11 +6,11 @@ interface LightRaysBackgroundProps {
 }
 
 const ACCENT_RGB_MAP: Record<LightRaysBackgroundProps['accent'], [number, number, number]> = {
+  white: [0.88, 0.88, 0.90],
   cyan: [0.22, 0.74, 0.97],
   purple: [0.75, 0.52, 0.99],
   orange: [0.98, 0.57, 0.24],
   emerald: [0.20, 0.83, 0.60],
-  white: [0.92, 0.95, 1.0],
 };
 
 const VERTEX_SHADER = `
@@ -66,24 +66,24 @@ const FRAGMENT_SHADER = `
     float r1 = rayStrength(rayPos1, rayRefDir1, fragCoord, 28.4, 19.7, 0.85);
     float r2 = rayStrength(rayPos2, rayRefDir2, fragCoord, 21.1, 14.3, 0.62);
 
-    // Narrow cone towards center for cinematic Niladri-style top rays
+    // Narrow cone towards center for cinematic Niladri-style top rays over deep black
     vec2 dirFromSource = normalize(fragCoord - rayPos1);
-    float cone = pow(max(0.0, dot(dirFromSource, rayRefDir1)), 3.2);
+    float cone = pow(max(0.0, dot(dirFromSource, rayRefDir1)), 4.2);
 
-    // Smooth vertical & radial falloff
-    float verticalFade = pow(clamp(1.0 - (fragCoord.y / (u_resolution.y * 0.96)), 0.0, 1.0), 1.55);
+    // Smooth vertical falloff so the canvas stays deep pure black
+    float verticalFade = pow(clamp(1.0 - (fragCoord.y / (u_resolution.y * 0.78)), 0.0, 1.0), 1.85);
     float intensity = (r1 * 0.58 + r2 * 0.42) * cone * verticalFade;
 
     // Subtle filmic grain to prevent gradient banding
-    float grain = (hash(fragCoord + fract(u_time)) - 0.5) * 0.018;
+    float grain = (hash(fragCoord + fract(u_time)) - 0.5) * 0.012;
 
-    // Blend crisp white/silver core light with the active chromatic accent
-    vec3 pureLight = mix(vec3(0.95, 0.97, 1.0), u_accent, 0.48);
+    // Blend crisp neutral silver-white light with the active chromatic accent
+    vec3 pureLight = mix(vec3(0.92, 0.92, 0.94), u_accent, 0.55);
     if (u_isLight > 0.5) {
-      pureLight = mix(vec3(0.15, 0.35, 0.65), u_accent, 0.72);
-      intensity *= 0.42;
+      pureLight = mix(vec3(0.22, 0.24, 0.28), u_accent, 0.72);
+      intensity *= 0.34;
     } else {
-      intensity *= 0.68;
+      intensity *= 0.38;
     }
 
     vec3 col = pureLight * intensity + grain;
