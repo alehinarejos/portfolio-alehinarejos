@@ -7,19 +7,17 @@ import {
   Share2,
   Terminal,
   Layers,
-  MapPin,
   Send,
   FileDown,
   FileText,
   Eye,
-  Command,
   Search,
   X,
-  Code,
+  Code2,
   Sparkles,
   ArrowUpRight,
+  ArrowRight,
   MessageCircle,
-  Filter,
   User,
   Briefcase,
   GraduationCap,
@@ -30,34 +28,48 @@ import {
   Laptop,
   ChevronDown,
   ChevronUp,
-  GitBranch,
-  Palette
+  Smartphone,
+  Server,
+  Cloud,
+  Globe,
 } from 'lucide-react';
 import { portfolioData } from './data/portfolioData';
 import { type Language, translations } from './data/translations';
-import { FloatingDock } from './components/FloatingDock';
+import { TopNavbar, type ThemeMode, type AccentMode } from './components/TopNavbar';
+import { LightRaysBackground } from './components/LightRaysBackground';
+import {
+  SpotlightCard,
+  ScrollReveal,
+  MagneticWrap,
+  TextScrambleRole,
+  AnimatedCounter,
+} from './components/MotionPrimitives';
+import { DeveloperTelemetryCard } from './components/DeveloperTelemetryCard';
 import { GitHubActivity } from './components/GitHubActivity';
 
-type Theme = 'liquid' | 'slate' | 'frost';
-type Accent = 'cyan' | 'purple' | 'orange' | 'emerald' | 'white';
-type CategoryFilter = 'ALL' | 'FRONT_END' | 'MÓVIL_IOS' | 'FULL_STACK';
+type CategoryFilter = 'ALL' | 'FRONT_END' | 'FULL_STACK' | 'MÓVIL_IOS';
+
+interface CommandActionItem {
+  group: string;
+  label: string;
+  tag?: string;
+  icon: React.ReactNode;
+  action: () => void;
+}
 
 function App() {
-  const [theme, setTheme] = useState<Theme>(() => {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem('portfolio-theme');
     if (saved === 'slate') return 'slate';
     if (saved === 'frost' || saved === 'light') return 'frost';
     return 'liquid';
   });
 
-  const [accent, setAccent] = useState<Accent>(() => {
-    const saved = localStorage.getItem('portfolio-accent') as Accent;
+  const [accent, setAccent] = useState<AccentMode>(() => {
+    const saved = localStorage.getItem('portfolio-accent') as AccentMode;
     if (['cyan', 'purple', 'orange', 'emerald', 'white'].includes(saved)) return saved;
     return 'cyan';
   });
-
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const settingsRef = useRef<HTMLDivElement>(null);
 
   const [lang, setLang] = useState<Language>(() => {
     const saved = localStorage.getItem('portfolio-lang');
@@ -65,23 +77,18 @@ function App() {
     return 'es';
   });
 
-  const toggleLang = () => {
-    setLang(prev => (prev === 'es' ? 'en' : 'es'));
-  };
+  const toggleLang = () => setLang((prev) => (prev === 'es' ? 'en' : 'es'));
 
   useEffect(() => {
     localStorage.setItem('portfolio-lang', lang);
+    document.documentElement.lang = lang;
   }, [lang]);
 
   const t = translations[lang];
 
-  const [expandedChallenge, setExpandedChallenge] = useState<Record<number, boolean>>({});
-
-  const toggleChallenge = (idx: number) => {
-    setExpandedChallenge(prev => ({
-      ...prev,
-      [idx]: !prev[idx]
-    }));
+  const [expandedChallenge, setExpandedChallenge] = useState<Record<string, boolean>>({});
+  const toggleChallenge = (title: string) => {
+    setExpandedChallenge((prev) => ({ ...prev, [title]: !prev[title] }));
   };
 
   const [copied, setCopied] = useState(false);
@@ -90,81 +97,58 @@ function App() {
   const [emailForm, setEmailForm] = useState({ name: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('ALL');
-  const [visibleCount, setVisibleCount] = useState(6);
+
   const [isCommandMenuOpen, setIsCommandMenuOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
+  const [activeCommandIdx, setActiveCommandIdx] = useState(0);
+  const commandListRef = useRef<HTMLDivElement | null>(null);
 
-  // Sincronizar tema del sistema en tiempo real si el usuario no ha seleccionado uno manualmente
+  // Sync system color scheme only if user hasn't explicitly chosen one
   useEffect(() => {
     const saved = localStorage.getItem('portfolio-theme');
     if (saved) return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
-    const handleChange = (e: MediaQueryListEvent) => {
-      setTheme(e.matches ? 'frost' : 'liquid');
-    };
-
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
-    } else {
-      mediaQuery.addListener(handleChange);
-      return () => mediaQuery.removeListener(handleChange);
-    }
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = (e: MediaQueryListEvent) => setTheme(e.matches ? 'frost' : 'liquid');
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  // Sincronizar tema en el DOM y persistir la selección manual
   useEffect(() => {
-    document.body.className = '';
+    document.body.classList.remove('theme-liquid', 'theme-slate', 'theme-frost', 'theme-light', 'theme-dark');
     document.body.classList.add(`theme-${theme}`);
     localStorage.setItem('portfolio-theme', theme);
   }, [theme]);
 
-  // Sincronizar color de acento dinámicamente en el DOM
   useEffect(() => {
     document.body.classList.remove(
       'accent-cyan',
       'accent-purple',
       'accent-orange',
       'accent-emerald',
-      'accent-white',
-      'accent-mono',
-      'accent-blue',
-      'accent-red'
+      'accent-white'
     );
     document.body.classList.add(`accent-${accent}`);
     localStorage.setItem('portfolio-accent', accent);
   }, [accent]);
 
-  // Cerrar panel de ajustes flotante al hacer clic fuera
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
-        setIsSettingsOpen(false);
-      }
-    };
-
-    if (isSettingsOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isSettingsOpen]);
-
-  // Global listener para Command Palette (⌘K o Ctrl+K) y tecla Escape
+  // Global ⌘K / Ctrl+K listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setIsCommandMenuOpen(prev => !prev);
+        setIsCommandMenuOpen((prev) => {
+          const next = !prev;
+          if (next) {
+            setCommandQuery('');
+            setActiveCommandIdx(0);
+          }
+          return next;
+        });
       }
       if (e.key === 'Escape') {
         setIsCommandMenuOpen(false);
-        setIsSettingsOpen(false);
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
@@ -172,13 +156,13 @@ function App() {
   const copyEmailToClipboard = () => {
     navigator.clipboard.writeText(portfolioData.main.email);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 2200);
   };
 
   const copyPortfolioLink = () => {
     navigator.clipboard.writeText(window.location.href);
     setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+    setTimeout(() => setCopiedLink(false), 2200);
   };
 
   const handleDownloadCV = () => {
@@ -189,1225 +173,1296 @@ function App() {
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (emailForm.name && emailForm.email && emailForm.message) {
-      const subject = encodeURIComponent(`Propuesta Profesional / Contacto Portfolio - ${emailForm.name}`);
-      const body = encodeURIComponent(
-        `Hola Alejandro,\n\nSoy ${emailForm.name} (${emailForm.email}).\n\nMensaje:\n${emailForm.message}\n\n---\nEnviado desde el formulario de tu portafolio.`
+      const subject = encodeURIComponent(
+        lang === 'en'
+          ? `Portfolio Opportunity / Contact - ${emailForm.name}`
+          : `Propuesta Profesional / Contacto Portfolio - ${emailForm.name}`
       );
-      
+      const body = encodeURIComponent(
+        `${lang === 'en' ? 'Hi Alejandro,' : 'Hola Alejandro,'}\n\n${emailForm.name} (${emailForm.email}):\n\n${emailForm.message}`
+      );
       setSubmitted(true);
       window.location.href = `mailto:${portfolioData.main.email}?subject=${subject}&body=${body}`;
-
       setTimeout(() => {
         setSubmitted(false);
         setEmailForm({ name: '', email: '', message: '' });
-      }, 3500);
+      }, 3200);
     }
   };
 
   const scrollToSection = (id: string) => {
     setIsCommandMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    if (id === 'inicio') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById(id);
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 84;
+      window.scrollTo({ top, behavior: 'smooth' });
     }
   };
 
-  // Filtrado reactivo de proyectos
   const filteredProjects = useMemo(() => {
-    return portfolioData.projects.filter(project => {
+    return portfolioData.projects.filter((project) => {
       if (selectedCategory === 'ALL') return true;
       return project.category === selectedCategory;
     });
   }, [selectedCategory]);
 
-  // Conteo de proyectos por categoría para las etiquetas
-  const categoryCounts = useMemo(() => {
-    return {
+  const featuredProjects = useMemo(
+    () => filteredProjects.filter((p) => p.featured),
+    [filteredProjects]
+  );
+
+  const secondaryProjects = useMemo(
+    () => filteredProjects.filter((p) => !p.featured),
+    [filteredProjects]
+  );
+
+  const categoryCounts = useMemo(
+    () => ({
       ALL: portfolioData.projects.length,
-      FRONT_END: portfolioData.projects.filter(p => p.category === 'FRONT_END').length,
-      MÓVIL_IOS: portfolioData.projects.filter(p => p.category === 'MÓVIL_IOS').length,
-      FULL_STACK: portfolioData.projects.filter(p => p.category === 'FULL_STACK').length,
-    };
-  }, []);
+      FRONT_END: portfolioData.projects.filter((p) => p.category === 'FRONT_END').length,
+      FULL_STACK: portfolioData.projects.filter((p) => p.category === 'FULL_STACK').length,
+      MÓVIL_IOS: portfolioData.projects.filter((p) => p.category === 'MÓVIL_IOS').length,
+    }),
+    []
+  );
 
-  // Lista de comandos disponibles para la paleta ⌘K
-  const commandItems = [
-    {
-      group: 'Navegación Rápida',
-      items: [
-        { label: 'Proyectos Destacados', icon: <Layers size={14} />, action: () => scrollToSection('proyectos'), tag: '[ SECCIÓN 01 ]' },
-        { label: 'Sobre Mí / Perfil', icon: <User size={14} />, action: () => scrollToSection('sobre-mi'), tag: '[ SECCIÓN 02 ]' },
-        { label: 'Experiencia Profesional', icon: <Briefcase size={14} />, action: () => scrollToSection('experiencia'), tag: '[ SECCIÓN 03 ]' },
-        { label: 'Formación Académica', icon: <GraduationCap size={14} />, action: () => scrollToSection('educacion'), tag: '[ SECCIÓN 04 ]' },
-        { label: 'Certificaciones Oficiales', icon: <Award size={14} />, action: () => scrollToSection('certificaciones'), tag: '[ SECCIÓN 05 ]' },
-        { label: 'Currículum Vitae (Dossier PDF)', icon: <FileText size={14} />, action: () => scrollToSection('curriculum'), tag: '[ SECCIÓN 06 ]' },
-        { label: 'Especificaciones del Stack', icon: <Terminal size={14} />, action: () => scrollToSection('stack'), tag: '[ SECCIÓN 07 ]' },
-        { label: 'Módulo de Contacto', icon: <Mail size={14} />, action: () => scrollToSection('contacto'), tag: '[ SECCIÓN 08 ]' }
-      ]
-    },
-    {
-      group: 'Acciones Rápidas',
-      items: [
-        {
-          label: 'Descargar Currículum (PDF)',
-          icon: <FileDown size={14} style={{ color: 'var(--accent-color)' }} />,
-          action: () => {
-            const link = document.createElement('a');
-            link.href = portfolioData.cv.fileUrl;
-            link.download = portfolioData.cv.fileName;
-            link.click();
-            handleDownloadCV();
-            setIsCommandMenuOpen(false);
-          },
-          tag: 'PDF'
+  // Bilingual Command Palette Items
+  const allCommands: CommandActionItem[] = useMemo(() => {
+    const navGroup = lang === 'en' ? 'Navigation' : 'Navegación';
+    const actGroup = lang === 'en' ? 'Quick Actions' : 'Acciones Rápidas';
+    const themeGroup = lang === 'en' ? 'Appearance & Language' : 'Apariencia e Idioma';
+
+    return [
+      {
+        group: navGroup,
+        label: t.projectsTitle,
+        icon: <Layers size={14} />,
+        action: () => scrollToSection('proyectos'),
+        tag: '01',
+      },
+      {
+        group: navGroup,
+        label: t.experienceTitle,
+        icon: <Briefcase size={14} />,
+        action: () => scrollToSection('experiencia'),
+        tag: '02',
+      },
+      {
+        group: navGroup,
+        label: t.stackTitle,
+        icon: <Terminal size={14} />,
+        action: () => scrollToSection('stack'),
+        tag: '03',
+      },
+      {
+        group: navGroup,
+        label: t.certificationsTitle,
+        icon: <Award size={14} />,
+        action: () => scrollToSection('certificaciones'),
+        tag: '04',
+      },
+      {
+        group: navGroup,
+        label: t.aboutTitle,
+        icon: <User size={14} />,
+        action: () => scrollToSection('sobre-mi'),
+        tag: '05',
+      },
+      {
+        group: navGroup,
+        label: t.contactTitle,
+        icon: <Mail size={14} />,
+        action: () => scrollToSection('contacto'),
+        tag: '06',
+      },
+      {
+        group: actGroup,
+        label: `${t.cvDownloadBtn} (${portfolioData.cv.fileSize})`,
+        icon: <FileDown size={14} />,
+        action: () => {
+          const link = document.createElement('a');
+          link.href = portfolioData.cv.fileUrl;
+          link.download = portfolioData.cv.fileName;
+          link.click();
+          handleDownloadCV();
+          setIsCommandMenuOpen(false);
         },
-        {
-          label: 'Copiar Email (jandrohinarejos@gmail.com)',
-          icon: <Copy size={14} />,
-          action: () => {
-            copyEmailToClipboard();
-            setIsCommandMenuOpen(false);
-          },
-          tag: 'CLIPBOARD'
+        tag: 'PDF',
+      },
+      {
+        group: actGroup,
+        label: `${t.contactCopyEmail} (${portfolioData.main.email})`,
+        icon: <Copy size={14} />,
+        action: () => {
+          copyEmailToClipboard();
+          setIsCommandMenuOpen(false);
         },
-        {
-          label: 'Abrir WhatsApp (+34 633 344 337)',
-          icon: <MessageCircle size={14} style={{ color: '#25D366' }} />,
-          action: () => {
-            window.open('https://wa.me/34633344337?text=Hola%20Alejandro,%20he%20visto%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20contactar%20contigo.', '_blank');
-            setIsCommandMenuOpen(false);
-          },
-          tag: 'DIRECT'
+        tag: 'COPY',
+      },
+      {
+        group: actGroup,
+        label: `WhatsApp (${portfolioData.main.phone})`,
+        icon: <MessageCircle size={14} style={{ color: '#25D366' }} />,
+        action: () => {
+          window.open(
+            'https://wa.me/34633344337?text=Hola%20Alejandro,%20he%20visto%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20contactar%20contigo.',
+            '_blank'
+          );
+          setIsCommandMenuOpen(false);
         },
-        {
-          label: 'Compartir enlace del portafolio',
-          icon: <Share2 size={14} />,
-          action: () => {
-            copyPortfolioLink();
-            setIsCommandMenuOpen(false);
-          },
-          tag: 'URL'
-        }
-      ]
-    },
-    {
-      group: 'Tema Visual (Liquid Glass)',
-      items: [
-        { label: 'Tema Obsidian (Liquid Dark)', icon: <Moon size={14} />, action: () => { setTheme('liquid'); setIsCommandMenuOpen(false); }, tag: theme === 'liquid' ? 'ACTIVO' : '' },
-        { label: 'Tema Pizarra (Slate Mate)', icon: <Laptop size={14} />, action: () => { setTheme('slate'); setIsCommandMenuOpen(false); }, tag: theme === 'slate' ? 'ACTIVO' : '' },
-        { label: 'Tema Cristalino (Frost Ice)', icon: <Sun size={14} />, action: () => { setTheme('frost'); setIsCommandMenuOpen(false); }, tag: theme === 'frost' ? 'ACTIVO' : '' }
-      ]
-    },
-    {
-      group: 'Acento Cromático',
-      items: [
-        { label: 'Acento Cian Neón', icon: <span className="accent-btn-indicator cyan" />, action: () => { setAccent('cyan'); setIsCommandMenuOpen(false); }, tag: accent === 'cyan' ? 'ACTIVO' : '' },
-        { label: 'Acento Púrpura Eléctrico', icon: <span className="accent-btn-indicator purple" />, action: () => { setAccent('purple'); setIsCommandMenuOpen(false); }, tag: accent === 'purple' ? 'ACTIVO' : '' },
-        { label: 'Acento Naranja Solar', icon: <span className="accent-btn-indicator orange" />, action: () => { setAccent('orange'); setIsCommandMenuOpen(false); }, tag: accent === 'orange' ? 'ACTIVO' : '' },
-        { label: 'Acento Esmeralda Cuántico', icon: <span className="accent-btn-indicator emerald" />, action: () => { setAccent('emerald'); setIsCommandMenuOpen(false); }, tag: accent === 'emerald' ? 'ACTIVO' : '' },
-        { label: 'Acento Blanco Puro', icon: <span className="accent-btn-indicator white" />, action: () => { setAccent('white'); setIsCommandMenuOpen(false); }, tag: accent === 'white' ? 'ACTIVO' : '' }
-      ]
+        tag: 'CHAT',
+      },
+      {
+        group: actGroup,
+        label: lang === 'en' ? 'Copy portfolio URL' : 'Copiar enlace del portfolio',
+        icon: <Share2 size={14} />,
+        action: () => {
+          copyPortfolioLink();
+          setIsCommandMenuOpen(false);
+        },
+        tag: 'URL',
+      },
+      {
+        group: themeGroup,
+        label: lang === 'en' ? 'Switch Language (Español / English)' : 'Cambiar idioma (ES / EN)',
+        icon: <Globe size={14} />,
+        action: () => {
+          toggleLang();
+          setIsCommandMenuOpen(false);
+        },
+        tag: lang.toUpperCase(),
+      },
+      {
+        group: themeGroup,
+        label: 'Theme · Obsidian Dark',
+        icon: <Moon size={14} />,
+        action: () => {
+          setTheme('liquid');
+          setIsCommandMenuOpen(false);
+        },
+        tag: theme === 'liquid' ? 'ON' : '',
+      },
+      {
+        group: themeGroup,
+        label: 'Theme · Slate Matte',
+        icon: <Laptop size={14} />,
+        action: () => {
+          setTheme('slate');
+          setIsCommandMenuOpen(false);
+        },
+        tag: theme === 'slate' ? 'ON' : '',
+      },
+      {
+        group: themeGroup,
+        label: 'Theme · Frost Light',
+        icon: <Sun size={14} />,
+        action: () => {
+          setTheme('frost');
+          setIsCommandMenuOpen(false);
+        },
+        tag: theme === 'frost' ? 'ON' : '',
+      },
+    ];
+  }, [lang, t, theme]);
+
+  const filteredFlatCommands = useMemo(() => {
+    const q = commandQuery.trim().toLowerCase();
+    if (!q) return allCommands;
+    return allCommands.filter(
+      (item) => item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q)
+    );
+  }, [allCommands, commandQuery]);
+
+  const handleCommandKeyDown = (e: React.KeyboardEvent) => {
+    if (filteredFlatCommands.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = (activeCommandIdx + 1) % filteredFlatCommands.length;
+      setActiveCommandIdx(next);
+      commandListRef.current
+        ?.querySelector(`[data-cmd-idx="${next}"]`)
+        ?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = (activeCommandIdx - 1 + filteredFlatCommands.length) % filteredFlatCommands.length;
+      setActiveCommandIdx(prev);
+      commandListRef.current
+        ?.querySelector(`[data-cmd-idx="${prev}"]`)
+        ?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      filteredFlatCommands[activeCommandIdx]?.action();
     }
-  ];
+  };
 
-  const filteredCommandGroups = commandItems.map(group => ({
-    ...group,
-    items: group.items.filter(item =>
-      item.label.toLowerCase().includes(commandQuery.toLowerCase()) ||
-      group.group.toLowerCase().includes(commandQuery.toLowerCase())
-    )
-  })).filter(group => group.items.length > 0);
+  const groupedCommands = useMemo(() => {
+    const map = new Map<string, { item: CommandActionItem; flatIdx: number }[]>();
+    filteredFlatCommands.forEach((item, idx) => {
+      const list = map.get(item.group) || [];
+      list.push({ item, flatIdx: idx });
+      map.set(item.group, list);
+    });
+    return Array.from(map.entries());
+  }, [filteredFlatCommands]);
+
+  const stackGroups = [
+    {
+      title: t.stackFrontend,
+      icon: <Code2 size={16} />,
+      skills: [
+        { name: 'React 19', core: true },
+        { name: 'TypeScript', core: true },
+        { name: 'Next.js', core: true },
+        { name: 'JavaScript (ES6+)', core: true },
+        { name: 'Tailwind CSS', core: true },
+        { name: 'HTML5 / Modern CSS', core: true },
+        { name: 'AngularJS', core: false },
+        { name: 'Mithril.js', core: false },
+      ],
+    },
+    {
+      title: t.stackBackend,
+      icon: <Server size={16} />,
+      skills: [
+        { name: 'Node.js', core: true },
+        { name: 'PHP / Laravel', core: true },
+        { name: 'REST APIs & MVC', core: true },
+        { name: 'PostgreSQL / MySQL', core: true },
+        { name: 'MongoDB', core: true },
+        { name: 'Java', core: false },
+        { name: 'WebSockets / SignalR', core: false },
+      ],
+    },
+    {
+      title: t.stackTools,
+      icon: <Cloud size={16} />,
+      skills: [
+        { name: 'Swift & SwiftUI (iOS)', core: true },
+        { name: 'AWS Cloud', core: true },
+        { name: 'Git & GitHub', core: true },
+        { name: 'Docker', core: true },
+        { name: 'Vite & Vercel', core: true },
+        { name: 'WordPress / Drupal', core: false },
+      ],
+    },
+  ];
 
   return (
     <div className="portfolio-liquid-root">
-      {/* 🔮 LIQUID GLASS AMBIENT LIGHT ENGINE */}
-      <div className="liquid-ambient-backdrop" aria-hidden="true">
-        <div className="liquid-orb liquid-orb-1" />
-        <div className="liquid-orb liquid-orb-2" />
-        <div className="liquid-orb liquid-orb-3" />
-        <div className="liquid-orb liquid-orb-4" />
-        <div className="liquid-noise-layer" />
-      </div>
+      {/* 🔮 WEBGL VOLUMETRIC LIGHT RAYS ENGINE (Niladri-inspired shader) */}
+      <LightRaysBackground theme={theme} accent={accent} />
 
-      <div className="app-container">
+      {/* 🧭 UNIFIED STICKY GLASS TOP NAVBAR */}
+      <TopNavbar
+        lang={lang}
+        onToggleLang={toggleLang}
+        onOpenCommand={() => {
+          setCommandQuery('');
+          setActiveCommandIdx(0);
+          setIsCommandMenuOpen(true);
+        }}
+        theme={theme}
+        onChangeTheme={setTheme}
+        accent={accent}
+        onChangeAccent={setAccent}
+        cvUrl={portfolioData.cv.fileUrl}
+        cvFileName={portfolioData.cv.fileName}
+        onDownloadCv={handleDownloadCV}
+      />
 
-        {/* 📐 SECCIÓN HEADER EDITORIAL */}
-        <header className="editorial-header">
-          <div className="editorial-header-top">
-            <div>
-              <span className="mono-tag" style={{ marginBottom: '8px', display: 'block' }}>
-                [ PORTFOLIO / LIQUID GLASS EDITION 2026 ]
-              </span>
-              <h1 className="editorial-title">
-                {portfolioData.main.name.split(' ')[0]}<br />
-                {portfolioData.main.name.split(' ')[1]}
-              </h1>
+      <main className="app-container">
+        {/* ================================================================
+            00. HERO SECTION (Niladri-inspired Clean Centered Architecture)
+            ================================================================ */}
+        <section id="inicio" className="hero-section">
+          <div className="hero-center-stack">
+            {/* Animated Conic Border Status Pill */}
+            <div className="hero-status-pill hero-stagger-1">
+              <span className="status-live-dot" />
+              <span>{t.statusBadge}</span>
             </div>
 
-            {/* PANEL DE CONTROL TÉCNICO */}
-            <div ref={settingsRef} className={`settings-panel ${isSettingsOpen ? 'mobile-expanded' : ''}`}>
-              {/* BACKDROP OVERLAY FOR MOBILE */}
-              {isSettingsOpen && (
-                <div
-                  className="settings-backdrop-overlay"
-                  onClick={() => setIsSettingsOpen(false)}
-                  aria-hidden="true"
-                />
-              )}
+            {/* Display Name + Gradient Engineering Headline */}
+            <h1 className="hero-display-name hero-stagger-2">
+              {portfolioData.main.name}
+            </h1>
 
-              <div className="settings-controls-group">
-                {/* Mobile Drawer Header */}
-                <div className="settings-modal-header">
-                  <div className="settings-modal-handle" />
-                  <div className="settings-modal-title-row">
-                    <span className="settings-modal-title">
-                      <Palette size={14} style={{ color: 'var(--accent-color)' }} />
-                      {t.settingsTitle}
-                    </span>
-                    <button
-                      onClick={() => setIsSettingsOpen(false)}
-                      className="settings-modal-close-btn"
-                      aria-label={t.settingsClose}
-                      type="button"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                </div>
+            <p className="hero-gradient-headline hero-stagger-3">
+              {lang === 'en' ? portfolioData.homepage.headlineEn : portfolioData.homepage.headline}
+            </p>
 
-                <div className="control-row">
-                  <span className="control-label">{t.theme}</span>
-                  <div className="control-options control-options-theme">
-                    {(['liquid', 'slate', 'frost'] as Theme[]).map((thm) => (
-                      <button
-                        key={thm}
-                        onClick={() => setTheme(thm)}
-                        className={`control-btn ${theme === thm ? 'active' : ''}`}
-                      >
-                        {thm}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+            {/* Technical Cipher Role Badge */}
+            <div className="hero-role-cipher-row hero-stagger-3">
+              <span className="cipher-bracket">[</span>
+              <TextScrambleRole
+                key={lang}
+                phrases={
+                  lang === 'en'
+                    ? portfolioData.homepage.scrambleRolesEn
+                    : portfolioData.homepage.scrambleRoles
+                }
+              />
+              <span className="cipher-bracket">]</span>
+            </div>
 
-                <div className="control-row">
-                  <span className="control-label">{t.accent}</span>
-                  <div className="control-options control-options-accent">
-                    {(['cyan', 'purple', 'orange', 'emerald', 'white'] as Accent[]).map((a) => (
-                      <button
-                        key={a}
-                        onClick={() => setAccent(a)}
-                        className={`control-btn control-btn-accent ${accent === a ? 'active' : ''}`}
-                        title={a.toUpperCase()}
-                      >
-                        <span className={`accent-btn-indicator ${a}`} />
-                        <span className="accent-btn-label">{a}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            {/* Concise 2-Line Pitch */}
+            <p className="hero-bio-pitch hero-stagger-4">
+              {lang === 'en'
+                ? portfolioData.homepage.descriptionEn
+                : portfolioData.homepage.description}
+            </p>
 
-              {/* Acciones de cabecera */}
-              <div className="header-actions-group">
+            {/* Dual Magnetic Pill CTAs */}
+            <div className="hero-cta-row hero-stagger-5">
+              <MagneticWrap>
                 <button
-                  onClick={() => setIsCommandMenuOpen(true)}
-                  className="control-btn command-trigger-btn"
-                  title="Abrir paleta de comandos rápida (⌘K)"
-                  aria-label={t.commands}
-                >
-                  <Command size={12} className="command-icon-desktop" style={{ color: 'var(--accent-color)' }} />
-                  <Search size={14} className="command-icon-mobile" style={{ color: 'var(--accent-color)' }} />
-                  <span>{t.commands}</span>
-                </button>
-
-                <button
-                  onClick={() => setIsSettingsOpen(prev => !prev)}
-                  className={`control-btn settings-toggle-btn ${isSettingsOpen ? 'active' : ''}`}
-                  title={isSettingsOpen ? (lang === 'es' ? 'Ocultar selector' : 'Hide selector') : (lang === 'es' ? 'Mostrar selector' : 'Show selector')}
-                  aria-label={isSettingsOpen ? (lang === 'es' ? 'Ocultar selector' : 'Hide selector') : (lang === 'es' ? 'Mostrar selector' : 'Show selector')}
-                  aria-expanded={isSettingsOpen}
                   type="button"
+                  onClick={() => scrollToSection('proyectos')}
+                  className="hero-btn-primary"
                 >
-                  {isSettingsOpen ? (
-                    <X size={15} style={{ color: 'var(--accent-color)' }} />
-                  ) : (
-                    <Palette size={15} style={{ color: 'var(--accent-color)' }} />
-                  )}
-                  <span className="settings-toggle-label">
-                    {isSettingsOpen ? (lang === 'es' ? 'Cerrar' : 'Close') : `${t.accent} / ${t.theme}`}
-                  </span>
+                  <span>{t.heroPrimaryCta}</span>
+                  <ArrowRight size={15} />
                 </button>
+              </MagneticWrap>
 
-                <button
-                  onClick={copyPortfolioLink}
-                  className="control-btn header-share-btn desktop-only"
-                >
-                  <Share2 size={12} />
-                  {copiedLink ? t.copied : t.share}
-                </button>
-
+              <MagneticWrap>
                 <a
                   href={portfolioData.cv.fileUrl}
                   download={portfolioData.cv.fileName}
                   onClick={handleDownloadCV}
-                  className="control-btn header-cv-btn desktop-only"
-                  title="Descargar Curriculum Vitae en PDF"
+                  className="hero-btn-secondary"
                 >
-                  <FileDown size={12} style={{ color: 'var(--accent-color)' }} />
-                  {t.downloadCv}
+                  <FileDown size={15} />
+                  <span>{t.heroSecondaryCta}</span>
                 </a>
-              </div>
+              </MagneticWrap>
             </div>
+
+            {/* Niladri-Signature Inline CLI Email Copy Pill */}
+            <button
+              type="button"
+              onClick={copyEmailToClipboard}
+              className="hero-cli-email-btn hero-stagger-5"
+              title={t.emailCopyHint}
+            >
+              <span className="cli-triangle">▲</span>
+              <span className="cli-tilde">~</span>
+              <span className="cli-email-address">{portfolioData.main.email}</span>
+              <span className="cli-copy-icon">
+                {copied ? (
+                  <Check size={13} style={{ color: '#34d399' }} />
+                ) : (
+                  <Copy size={13} />
+                )}
+              </span>
+            </button>
           </div>
 
-          {/* 🧭 BARRA DE NAVEGACIÓN SUPERIOR / TOP HEADER NAVBAR */}
-          <nav className="header-nav-bar" aria-label="Navegación principal">
+          {/* 4-Column Animated Impact Metrics Row */}
+          <div className="stats-impact-grid hero-stagger-6">
             {[
-              { id: 'proyectos', label: t.dockProjects, icon: Layers },
-              { id: 'github', label: t.dockGithub, icon: GitBranch },
-              { id: 'sobre-mi', label: t.dockAbout, icon: User },
-              { id: 'experiencia', label: t.dockExperience, icon: Briefcase },
-              { id: 'certificaciones', label: t.dockCertifications, icon: Award },
-              { id: 'curriculum', label: t.dockCv, icon: FileText },
-              { id: 'stack', label: t.dockStack, icon: Terminal },
-              { id: 'contacto', label: t.dockContact, icon: Mail },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className="header-nav-btn"
-                >
-                  <Icon size={13} style={{ color: 'var(--accent-color)' }} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* REJILLA DE METADATOS TÉCNICOS */}
-          <div className="metadata-spec-grid">
-            <div className="spec-item">
-              <span className="spec-label">{t.roleLabel}</span>
-              <span className="spec-value">
-                <Briefcase size={12} style={{ color: 'var(--accent-color)' }} />
-                {t.role}
-              </span>
-            </div>
-            <div className="spec-item">
-              <span className="spec-label">{t.locationLabel}</span>
-              <span className="spec-value">
-                <MapPin size={12} style={{ color: 'var(--accent-color)' }} />
-                {t.location}
-              </span>
-            </div>
-            <div className="spec-item">
-              <span className="spec-label">{t.coreStackLabel}</span>
-              <span className="spec-value">
-                <Code size={12} style={{ color: 'var(--accent-color)' }} />
-                {t.coreStack}
-              </span>
-            </div>
-            <div className="spec-item">
-              <span className="spec-label">{t.directContactLabel}</span>
-              <a
-                href={`mailto:${portfolioData.main.email}`}
-                className="spec-value spec-link"
-                title={`Enviar correo a ${portfolioData.main.email}`}
-              >
-                <Mail size={12} style={{ color: 'var(--accent-color)' }} />
-                {portfolioData.main.email}
-              </a>
-            </div>
-          </div>
-
-          {/* ⚡ IMPACT METRICS BAR (QUICK STATS LIQUID CARDS) */}
-          <div className="stats-impact-grid">
-            {[
-              { value: '+1 año', label: t.stat1Label, detail: t.stat1Detail },
-              { value: '5', label: t.stat2Label, detail: t.stat2Detail },
-              { value: '2', label: t.stat3Label, detail: t.stat3Detail },
-              { value: '100%', label: t.stat4Label, detail: t.stat4Detail }
+              {
+                prefix: '+',
+                target: 1,
+                suffix: lang === 'en' ? ' yr' : ' año',
+                label: t.stat1Label,
+                detail: t.stat1Detail,
+              },
+              {
+                prefix: '',
+                target: 8,
+                suffix: '+',
+                label: t.stat2Label,
+                detail: t.stat2Detail,
+              },
+              {
+                prefix: '',
+                target: 5,
+                suffix: '',
+                label: t.stat3Label,
+                detail: t.stat3Detail,
+              },
+              {
+                prefix: '',
+                target: 2,
+                suffix: '',
+                label: t.stat4Label,
+                detail: t.stat4Detail,
+              },
             ].map((stat, idx) => (
-              <div key={idx} className="stat-impact-card">
-                <div className="stat-card-glow" />
+              <SpotlightCard key={idx} className="stat-impact-card">
                 <div className="stat-card-top">
-                  <span className="stat-card-badge">[ STAT_0{idx + 1} ]</span>
+                  <span className="stat-card-badge">[ 0{idx + 1} ]</span>
                   <span className="stat-card-dot" />
                 </div>
-                <div className="stat-impact-value">{stat.value}</div>
+                <div className="stat-impact-value">
+                  <AnimatedCounter
+                    target={stat.target}
+                    prefix={stat.prefix}
+                    suffix={stat.suffix}
+                  />
+                </div>
                 <div className="stat-impact-label">{stat.label}</div>
                 <div className="stat-impact-detail">{stat.detail}</div>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
-        </header>
+        </section>
 
-        {/* 📐 SECCIÓN PROYECTOS / FICHA TÉCNICA */}
-        <section id="proyectos" style={{ marginBottom: '60px' }}>
-          <div className="section-header-editorial">
-            <div>
-              <h2 className="section-title-editorial">
-                <Layers size={18} style={{ color: 'var(--accent-color)' }} />
-                {t.projectsTitle}
-              </h2>
-              <span className="section-subtitle-editorial">
-                {t.projectsSubtitle}
-              </span>
+        {/* ================================================================
+            01. SELECTED PROJECTS (Case Studies + iPhone Mockup + Grid)
+            ================================================================ */}
+        <section id="proyectos" className="portfolio-section">
+          <ScrollReveal>
+            <div className="section-header-editorial">
+              <div>
+                <span className="section-index">{t.projectsIndex}</span>
+                <h2 className="section-title-editorial">{t.projectsTitle}</h2>
+                <span className="section-subtitle-editorial">{t.projectsSubtitle}</span>
+              </div>
+
+              {/* Clean Segmented Stack Filter */}
+              <div className="filter-pills-row" role="tablist" aria-label={t.filterByStack}>
+                {[
+                  { id: 'ALL' as CategoryFilter, label: t.filterAll, count: categoryCounts.ALL },
+                  {
+                    id: 'FRONT_END' as CategoryFilter,
+                    label: t.filterFrontend,
+                    count: categoryCounts.FRONT_END,
+                  },
+                  {
+                    id: 'FULL_STACK' as CategoryFilter,
+                    label: t.filterFullstack,
+                    count: categoryCounts.FULL_STACK,
+                  },
+                  {
+                    id: 'MÓVIL_IOS' as CategoryFilter,
+                    label: t.filterMobile,
+                    count: categoryCounts.MÓVIL_IOS,
+                  },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(tab.id)}
+                    className={`filter-pill-btn ${selectedCategory === tab.id ? 'active' : ''}`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="filter-pill-count">{tab.count}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <span className="section-index">{t.projectsIndex}</span>
-          </div>
+          </ScrollReveal>
 
-          {/* 🏷️ FILTROS DE CATEGORÍA INTERACTIVOS */}
-          <div className="project-filter-bar">
-            <span className="filter-label">
-              <Filter size={13} style={{ color: 'var(--accent-color)' }} />
-              {t.filterByStack}
-            </span>
-            <div className="filter-buttons-wrap">
-              <button
-                onClick={() => setSelectedCategory('ALL')}
-                className={`filter-pill-btn ${selectedCategory === 'ALL' ? 'active' : ''}`}
-              >
-                <span>{t.filterAll}</span>
-                <span className="filter-pill-count">[{categoryCounts.ALL}]</span>
-              </button>
-              <button
-                onClick={() => setSelectedCategory('FRONT_END')}
-                className={`filter-pill-btn ${selectedCategory === 'FRONT_END' ? 'active' : ''}`}
-              >
-                <span>{t.filterFrontend}</span>
-                <span className="filter-pill-count">[{categoryCounts.FRONT_END}]</span>
-              </button>
-              <button
-                onClick={() => setSelectedCategory('MÓVIL_IOS')}
-                className={`filter-pill-btn ${selectedCategory === 'MÓVIL_IOS' ? 'active' : ''}`}
-              >
-                <span>{t.filterMobile}</span>
-                <span className="filter-pill-count">[{categoryCounts.MÓVIL_IOS}]</span>
-              </button>
-              <button
-                onClick={() => setSelectedCategory('FULL_STACK')}
-                className={`filter-pill-btn ${selectedCategory === 'FULL_STACK' ? 'active' : ''}`}
-              >
-                <span>{t.filterFullstack}</span>
-                <span className="filter-pill-count">[{categoryCounts.FULL_STACK}]</span>
-              </button>
-            </div>
-          </div>
-
-          {/* LISTA DE PROYECTOS */}
-          <div>
-            {filteredProjects.slice(0, visibleCount).map((project, idx) => {
-              const currentCat = project.category || "DEVELOPMENT";
-              const currentRole = project.role || "FULL STACK DEV";
-              const projectDesc = lang === 'en' && project.descriptionEn ? project.descriptionEn : project.description;
+          {/* Featured Case Studies */}
+          <div className="featured-projects-stack">
+            {featuredProjects.map((project, idx) => {
+              const projectDesc =
+                lang === 'en' && project.descriptionEn
+                  ? project.descriptionEn
+                  : project.description;
+              const currentRole =
+                lang === 'en' && project.roleEn ? project.roleEn : project.role || 'Full-Stack';
               const hasChallenge = Boolean(project.challenge || project.challengeEn);
+              const isExpanded = Boolean(expandedChallenge[project.title]);
+              const isIphone = project.mockupType === 'iphone';
 
               return (
-                <article
-                  key={project.title}
-                  className="project-sheet project-animate-entrance"
-                  style={{ '--index': idx } as React.CSSProperties}
-                >
+                <ScrollReveal key={project.title} delay={idx * 60}>
+                  <SpotlightCard
+                    as="article"
+                    className={`project-sheet ${idx % 2 === 1 ? 'is-reversed' : ''}`}
+                  >
+                    {/* Visual Mockup Column */}
+                    <div
+                      className={`project-render-container ${
+                        isIphone ? 'is-iphone-stage' : ''
+                      }`}
+                    >
+                      <div className="blueprint-overlay" />
+                      <div className="blueprint-cropmark crop-tl" />
+                      <div className="blueprint-cropmark crop-tr" />
+                      <div className="blueprint-cropmark crop-bl" />
+                      <div className="blueprint-cropmark crop-br" />
 
-                  {/* Visual Render Card maquetado con vista previa real e interfaz técnica */}
-                  <div className="project-render-container">
-                    <div className="blueprint-overlay" />
-                    <div className="blueprint-axis-x" />
-                    <div className="blueprint-axis-y" />
-
-                    <div className="blueprint-cropmark crop-tl" />
-                    <div className="blueprint-cropmark crop-tr" />
-                    <div className="blueprint-cropmark crop-bl" />
-                    <div className="blueprint-cropmark crop-br" />
-
-                    {project.previewImage ? (
-                      /* Render con Mockup de UI Real y Barra de Navegador Liquid */
-                      <div className="project-preview-frame">
-                        <div className="project-preview-browser-bar">
-                          <div className="traffic-lights">
-                            <span className="traffic-dot red" />
-                            <span className="traffic-dot yellow" />
-                            <span className="traffic-dot green" />
-                          </div>
-                          <span className="browser-url-text">
-                            {project.demoUrl
-                              ? project.demoUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
-                              : `github.com/alehinarejos/${project.link.split('/').pop()}`}
-                          </span>
-                          <span className="browser-cat-badge">[ {currentCat} ]</span>
-                        </div>
-
-                        <div className="project-preview-img-wrap">
-                          <img
-                            src={project.previewImage}
-                            alt={`Captura interactiva de ${project.title}`}
-                            className="project-preview-img"
-                            loading="lazy"
-                          />
-                          <div className="project-preview-glaze" />
-                          <div className="project-preview-overlay-info">
-                            <span className="project-preview-badge-scale">[ ESCALA 1:1 ]</span>
-                            <span className="project-preview-badge-tech">{project.tech?.[0] || 'Vite'}</span>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      /* Fallback técnico con logo */
-                      <div className="project-render-card">
-                        <div className="project-render-header">
-                          <span>[ REF_MODEL_0{idx + 1} ]</span>
-                          <span>[ {currentCat} ]</span>
-                        </div>
-
-                        <div>
-                          <div className="project-render-logo-wrap">
+                      {isIphone && project.previewImage ? (
+                        /* Dedicated Native iPhone 16 Pro Hardware Frame */
+                        <div className="iphone-device-mockup">
+                          <div className="iphone-bezel">
+                            <div className="iphone-dynamic-island" />
                             <img
-                              src={project.logo}
+                              src={project.previewImage}
                               alt={project.title}
-                              className="project-render-logo"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = 'https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg';
-                              }}
+                              className="iphone-screen-img"
+                              loading="lazy"
                             />
                           </div>
-                          <h3 className="project-render-title">{project.title}</h3>
+                          <div className="iphone-stage-caption">
+                            <Smartphone size={11} />
+                            <span>iOS Native · SwiftUI</span>
+                          </div>
+                        </div>
+                      ) : project.previewImage ? (
+                        /* Sleek Desktop Browser Mockup */
+                        <div className="project-preview-frame">
+                          <div className="project-preview-browser-bar">
+                            <div className="traffic-lights">
+                              <span className="traffic-dot red" />
+                              <span className="traffic-dot yellow" />
+                              <span className="traffic-dot green" />
+                            </div>
+                            <span className="browser-url-text">
+                              {project.demoUrl
+                                ? project.demoUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
+                                : `github.com/alehinarejos/${project.link.split('/').pop()}`}
+                            </span>
+                            <span className="browser-cat-badge">
+                              {project.tech?.[0] || 'WEB'}
+                            </span>
+                          </div>
+                          <div className="project-preview-img-wrap">
+                            <img
+                              src={project.previewImage}
+                              alt={project.title}
+                              className="project-preview-img"
+                              loading="lazy"
+                            />
+                            <div className="project-preview-glaze" />
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {/* Engineering Details Column */}
+                    <div className="project-spec-container">
+                      <div className="project-spec-meta">
+                        <div className="project-top-badges">
+                          <span className="mono-tag">[ {t.featuredBadge} 0{idx + 1} ]</span>
+                          <span className="project-role-pill">{currentRole}</span>
                         </div>
 
-                        <div className="project-render-footer">
-                          <span>[ ESCALA 1:1 ]</span>
-                          <span>[ {project.tech?.[0] || 'TSX'} ]</span>
+                        <h3 className="project-spec-title">{project.title}</h3>
+                        <p className="project-spec-description">{projectDesc}</p>
+
+                        <div className="project-tech-pills">
+                          {project.tech?.map((techItem) => (
+                            <span key={techItem} className="tag-tech">
+                              {techItem}
+                            </span>
+                          ))}
                         </div>
                       </div>
-                    )}
-                  </div>
 
-                  {/* Technical Specifications Container */}
-                  <div className="project-spec-container">
-                    <div className="project-spec-meta">
-                      <span className="mono-tag">[ {lang === 'en' ? 'TECHNICAL SPECIFICATIONS' : 'ESPECIFICACIONES TÉCNICAS'} ]</span>
-                      <h3 className="project-spec-title">{project.title}</h3>
-                      <p className="project-spec-description">{projectDesc}</p>
-
-                      <table className="spec-data-table">
-                        <tbody>
-                          <tr>
-                            <td className="label">{lang === 'en' ? 'Tech Stack:' : 'Tecnología:'}</td>
-                            <td className="value">
-                              {project.tech?.map((techItem, tIdx) => (
-                                <span key={tIdx} className="tag-tech">{techItem}</span>
-                              ))}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td className="label">{lang === 'en' ? 'Role:' : 'Función:'}</td>
-                            <td className="value">{currentRole}</td>
-                          </tr>
-                          <tr>
-                            <td className="label">{lang === 'en' ? 'License:' : 'Código:'}</td>
-                            <td className="value">Open Source</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {/* DUAL ACTION BUTTONS: GitHub Repo + Live Demo */}
-                    <div className="project-actions-row">
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="technical-link-btn"
-                        title={lang === 'en' ? 'View repository on GitHub' : 'Ver repositorio en GitHub'}
-                      >
-                        <Code size={13} />
-                        <span>{t.sourceCode}</span>
-                        <ExternalLink size={12} />
-                      </a>
-
-                      {project.demoUrl && (
-                        <a
-                          href={project.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="technical-demo-btn"
-                          title={lang === 'en' ? 'Explore live demo' : 'Explorar demostración en vivo'}
-                        >
-                          <Sparkles size={13} style={{ color: 'var(--accent-color)' }} />
-                          <span>{t.liveDemo}</span>
-                          <ArrowUpRight size={13} />
-                        </a>
-                      )}
-                    </div>
-
-                    {/* ⚡ TECHNICAL CHALLENGE & ARCHITECTURAL CASE STUDY */}
-                    {hasChallenge && (
                       <div>
-                        <button
-                          type="button"
-                          onClick={() => toggleChallenge(idx)}
-                          className={`project-challenge-btn ${expandedChallenge[idx] ? 'expanded' : ''}`}
-                          title="Desplegar reto técnico y solución arquitectónica"
-                        >
-                          <Sparkles size={12} />
-                          <span>
-                            {expandedChallenge[idx] ? t.hideChallenge : t.viewChallenge}
-                          </span>
-                          {expandedChallenge[idx] ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                        </button>
+                        {/* Action Buttons */}
+                        <div className="project-actions-row">
+                          {project.demoUrl && (
+                            <a
+                              href={project.demoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="technical-link-btn"
+                            >
+                              <span>{t.liveDemo}</span>
+                              <ArrowUpRight size={14} />
+                            </a>
+                          )}
+                          <a
+                            href={project.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`technical-demo-btn ${
+                              !project.demoUrl ? 'is-primary-fallback' : ''
+                            }`}
+                          >
+                            <Code2 size={14} />
+                            <span>{t.sourceCode}</span>
+                            <ExternalLink size={12} />
+                          </a>
+                        </div>
 
-                        {expandedChallenge[idx] && (
-                          <div className="project-challenge-drawer">
-                            <div className="challenge-block">
-                              <span className="challenge-header-title">
-                                {t.challengeTitle}
-                              </span>
-                              <p className="challenge-body-text">
-                                {lang === 'en' && project.challengeEn ? project.challengeEn : project.challenge}
-                              </p>
-                            </div>
+                        {/* Expandable Engineering Architecture Drawer */}
+                        {hasChallenge && (
+                          <div className="challenge-wrap">
+                            <button
+                              type="button"
+                              onClick={() => toggleChallenge(project.title)}
+                              className={`project-challenge-btn ${isExpanded ? 'expanded' : ''}`}
+                            >
+                              <Sparkles size={12} />
+                              <span>{isExpanded ? t.hideChallenge : t.viewChallenge}</span>
+                              {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                            </button>
 
-                            <div className="challenge-block">
-                              <span className="challenge-header-title">
-                                {t.solutionTitle}
-                              </span>
-                              <p className="challenge-body-text">
-                                {lang === 'en' && project.solutionEn ? project.solutionEn : project.solution}
-                              </p>
-                            </div>
-
-                            {((lang === 'en' && project.architecturePointsEn) || project.architecturePoints) && (
-                              <div className="challenge-block">
-                                <span className="challenge-header-title">
-                                  {t.keyTechTitle}
-                                </span>
-                                <ul className="architecture-points-list">
-                                  {(lang === 'en' && project.architecturePointsEn
-                                    ? project.architecturePointsEn
-                                    : project.architecturePoints
-                                  )?.map((point, pIdx) => (
-                                    <li key={pIdx}>{point}</li>
-                                  ))}
-                                </ul>
+                            {isExpanded && (
+                              <div className="project-challenge-drawer">
+                                <div className="challenge-block">
+                                  <span className="challenge-header-title">
+                                    {t.challengeTitle}
+                                  </span>
+                                  <p className="challenge-body-text">
+                                    {lang === 'en' && project.challengeEn
+                                      ? project.challengeEn
+                                      : project.challenge}
+                                  </p>
+                                </div>
+                                <div className="challenge-block">
+                                  <span className="challenge-header-title">
+                                    {t.solutionTitle}
+                                  </span>
+                                  <p className="challenge-body-text">
+                                    {lang === 'en' && project.solutionEn
+                                      ? project.solutionEn
+                                      : project.solution}
+                                  </p>
+                                </div>
+                                {((lang === 'en' && project.architecturePointsEn) ||
+                                  project.architecturePoints) && (
+                                  <div className="challenge-block">
+                                    <span className="challenge-header-title">
+                                      {t.keyTechTitle}
+                                    </span>
+                                    <ul className="architecture-points-list">
+                                      {(lang === 'en' && project.architecturePointsEn
+                                        ? project.architecturePointsEn
+                                        : project.architecturePoints
+                                      )?.map((pt, pIdx) => (
+                                        <li key={pIdx}>{pt}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>
                         )}
                       </div>
-                    )}
-                  </div>
-
-                </article>
+                    </div>
+                  </SpotlightCard>
+                </ScrollReveal>
               );
             })}
           </div>
 
-          {filteredProjects.length > 5 && (
-            <div className="projects-control-bar">
-              <div className="projects-status-indicator">
-                <span>[ {lang === 'en' ? 'VISIBLE RECORDS: ' : 'REGISTROS VISIBLES: '}</span>
-                <span className="indicator-number">
-                  {Math.min(visibleCount, filteredProjects.length)} / {filteredProjects.length}
-                </span>
-                <span> ]</span>
+          {/* Secondary Compact Projects Grid (Niladri-inspired cards) */}
+          {secondaryProjects.length > 0 && (
+            <ScrollReveal delay={100}>
+              <div className="secondary-projects-block">
+                <h3 className="secondary-projects-heading">{t.moreProjectsTitle}</h3>
+                <div className="secondary-projects-grid">
+                  {secondaryProjects.map((project) => {
+                    const desc =
+                      lang === 'en' && project.descriptionEn
+                        ? project.descriptionEn
+                        : project.description;
+                    return (
+                      <SpotlightCard key={project.title} className="compact-project-card">
+                        {project.previewImage && (
+                          <div className="compact-project-thumb">
+                            <img
+                              src={project.previewImage}
+                              alt={project.title}
+                              loading="lazy"
+                            />
+                          </div>
+                        )}
+                        <div className="compact-project-body">
+                          <h4 className="compact-project-title">{project.title}</h4>
+                          <p className="compact-project-desc">{desc}</p>
+                          <div className="project-tech-pills">
+                            {project.tech?.map((item) => (
+                              <span key={item} className="tag-tech">
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+                          <div className="compact-project-links">
+                            <a
+                              href={project.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="compact-link"
+                            >
+                              <Code2 size={13} />
+                              <span>{t.sourceCode}</span>
+                            </a>
+                            {project.demoUrl && (
+                              <a
+                                href={project.demoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="compact-link accent"
+                              >
+                                <span>{t.liveDemo}</span>
+                                <ArrowUpRight size={13} />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </SpotlightCard>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="projects-actions">
-                {visibleCount < filteredProjects.length && (
-                  <button
-                    onClick={() => setVisibleCount(prev => prev + 5)}
-                    className="control-action-btn"
-                  >
-                    {t.showMore} [ + ]
-                  </button>
-                )}
-                {visibleCount > 5 && (
-                  <button
-                    onClick={() => setVisibleCount(5)}
-                    className="control-action-btn"
-                  >
-                    {t.showLess} [ - ]
-                  </button>
-                )}
-              </div>
-            </div>
+            </ScrollReveal>
           )}
+
+          {/* Integrated Non-Redundant Live GitHub Telemetry Strip */}
+          <ScrollReveal delay={120}>
+            <div style={{ marginTop: '28px' }}>
+              <GitHubActivity username="alehinarejos" lang={lang} />
+            </div>
+          </ScrollReveal>
         </section>
 
-        {/* 🐙 SECCIÓN ACTIVIDAD GITHUB EN TIEMPO REAL */}
-        <GitHubActivity username="alehinarejos" lang={lang} />
-
-        {/* 📐 SECCIÓN DETALLES / ACERCA DE MÍ */}
-        <section id="sobre-mi" style={{ marginBottom: '80px' }}>
-          <div className="section-header-editorial">
-            <h2 className="section-title-editorial">
-              {t.aboutTitle}
-            </h2>
-            <span className="section-index">[ SOBRE_MI_03 ]</span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <h3 className="editorial-about-title">
-              {(lang === 'en' && portfolioData.about.titleEn ? portfolioData.about.titleEn : portfolioData.about.title).replace(/\s*\n\s*/g, ' ')}
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {(lang === 'en' && portfolioData.about.descriptionEn ? portfolioData.about.descriptionEn : portfolioData.about.description).split('\n\n').map((paragraph, idx) => (
-                <p key={idx} className="editorial-about-paragraph">
-                  {paragraph}
-                </p>
-              ))}
+        {/* ================================================================
+            02. EXPERIENCE, EDUCATION & COMPACT CV BANNER
+            ================================================================ */}
+        <section id="experiencia" className="portfolio-section">
+          <ScrollReveal>
+            <div className="section-header-editorial">
+              <div>
+                <span className="section-index">
+                  {lang === 'en' ? '[ 02 / EXPERIENCE & EDUCATION ]' : '[ 02 / TRAYECTORIA ]'}
+                </span>
+                <h2 className="section-title-editorial">{t.experienceTitle}</h2>
+                <span className="section-subtitle-editorial">{t.experienceSubtitle}</span>
+              </div>
             </div>
-          </div>
-        </section>
+          </ScrollReveal>
 
-        {/* 📐 SECCIÓN EXPERIENCIA Y FORMACIÓN */}
-        <section className="editorial-double-column" style={{ marginBottom: '60px' }}>
-
-          {/* Columna Izquierda: Experiencia Laboral */}
-          <div id="experiencia" className="column-editorial">
-            <div className="section-header-editorial" style={{ marginBottom: '16px' }}>
-              <h2 className="section-title-editorial">
-                <Briefcase size={18} style={{ color: 'var(--accent-color)' }} />
-                {t.experienceTitle}
-              </h2>
-              <span className="section-index">[ EXPERIENCIA_04 ]</span>
-            </div>
-
-            <div className="technical-timeline">
-              {portfolioData.experience.map((exp, idx) => (
-                <div key={idx} className="timeline-editorial-item">
-                  <div className="timeline-date-mono">
-                    {exp.date}
-                  </div>
-                  <div className="timeline-detail-wrap">
-                    <h4 className="timeline-title-editorial">{exp.title}</h4>
-                    <span className="timeline-subtitle-editorial">{exp.company}</span>
-                    <p className="timeline-desc-editorial">
-                      {lang === 'en' && exp.descriptionEn ? exp.descriptionEn : exp.description}
-                    </p>
-                  </div>
+          <div className="editorial-double-column">
+            {/* Work Experience */}
+            <ScrollReveal>
+              <div className="column-editorial">
+                <div className="subcolumn-heading">
+                  <Briefcase size={15} style={{ color: 'var(--accent-color)' }} />
+                  <span>{t.experienceTitle}</span>
                 </div>
-              ))}
-            </div>
-          </div>
+                {portfolioData.experience.map((exp, idx) => {
+                  const metrics =
+                    lang === 'en' && exp.highlightsMetricsEn
+                      ? exp.highlightsMetricsEn
+                      : exp.highlightsMetrics;
+                  return (
+                    <SpotlightCard key={idx} className="experience-feature-card">
+                      <div className="exp-header-top">
+                        <span className="timeline-date-mono">{exp.date}</span>
+                        <span className="exp-verified-badge">PRODUCTION</span>
+                      </div>
+                      <h3 className="exp-role-title">
+                        {lang === 'en' && exp.titleEn ? exp.titleEn : exp.title}
+                      </h3>
+                      <span className="timeline-subtitle-editorial">
+                        {lang === 'en' && exp.companyEn ? exp.companyEn : exp.company}
+                      </span>
 
-          {/* Columna Derecha: Formación Académica (Grados Oficiales) */}
-          <div id="educacion" className="column-editorial">
-            <div className="section-header-editorial" style={{ marginBottom: '16px' }}>
-              <h2 className="section-title-editorial">
-                <GraduationCap size={18} style={{ color: 'var(--accent-color)' }} />
-                {t.educationTitle}
-              </h2>
-              <span className="section-index">[ FORMACION_04 ]</span>
-            </div>
+                      {metrics && (
+                        <div className="exp-metrics-pills">
+                          {metrics.map((m) => (
+                            <span key={m} className="exp-metric-pill">
+                              {m}
+                            </span>
+                          ))}
+                        </div>
+                      )}
 
-            <div className="technical-timeline">
-              {portfolioData.education.map((edu, idx) => (
-                <div key={idx} className="timeline-editorial-item">
-                  <div className="timeline-date-mono">
-                    {edu.date}
-                  </div>
-                  <div className="timeline-detail-wrap">
-                    <h4 className="timeline-title-editorial">{edu.title}</h4>
-                    <span className="timeline-subtitle-editorial">{edu.subtitle}</span>
-                    <p className="timeline-desc-editorial">
-                      {lang === 'en' && edu.descriptionEn ? edu.descriptionEn : edu.description}
-                    </p>
-                  </div>
+                      <p className="timeline-desc-editorial">
+                        {lang === 'en' && exp.descriptionEn ? exp.descriptionEn : exp.description}
+                      </p>
+                    </SpotlightCard>
+                  );
+                })}
+              </div>
+            </ScrollReveal>
+
+            {/* Academic Education */}
+            <ScrollReveal delay={80}>
+              <div id="educacion" className="column-editorial">
+                <div className="subcolumn-heading">
+                  <GraduationCap size={15} style={{ color: 'var(--accent-color)' }} />
+                  <span>{t.educationTitle}</span>
                 </div>
-              ))}
-            </div>
+                <div className="technical-timeline">
+                  {portfolioData.education.map((edu, idx) => (
+                    <SpotlightCard key={idx} className="timeline-editorial-item">
+                      <div className="timeline-date-mono">{edu.date}</div>
+                      <div className="timeline-detail-wrap">
+                        <h4 className="timeline-title-editorial">
+                          {lang === 'en' && edu.titleEn ? edu.titleEn : edu.title}
+                        </h4>
+                        <span className="timeline-subtitle-editorial">{edu.subtitle}</span>
+                        <p className="timeline-desc-editorial">
+                          {lang === 'en' && edu.descriptionEn
+                            ? edu.descriptionEn
+                            : edu.description}
+                        </p>
+                      </div>
+                    </SpotlightCard>
+                  ))}
+                </div>
+              </div>
+            </ScrollReveal>
           </div>
 
+          {/* Streamlined High-Conversion CV Download Banner */}
+          <ScrollReveal delay={120}>
+            <SpotlightCard className="cv-compact-banner">
+              <div className="cv-banner-left">
+                <div className="cv-banner-icon">
+                  <FileText size={20} />
+                </div>
+                <div>
+                  <div className="cv-banner-tags">
+                    <span className="mono-tag">[ {t.cvOfficialPdf} ]</span>
+                    {(lang === 'en' ? portfolioData.cv.badgesEn : portfolioData.cv.badges).map(
+                      (b) => (
+                        <span key={b} className="cv-mini-pill">
+                          {b}
+                        </span>
+                      )
+                    )}
+                  </div>
+                  <h3 className="cv-banner-title">
+                    {lang === 'en' ? portfolioData.cv.roleEn : portfolioData.cv.role}
+                  </h3>
+                  <p className="cv-banner-desc">
+                    {lang === 'en' ? portfolioData.cv.summaryEn : portfolioData.cv.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="cv-banner-actions">
+                <a
+                  href={portfolioData.cv.fileUrl}
+                  download={portfolioData.cv.fileName}
+                  onClick={handleDownloadCV}
+                  className="cv-download-primary-btn"
+                >
+                  <FileDown size={15} />
+                  <span>{t.cvDownloadBtn}</span>
+                </a>
+                <a
+                  href={portfolioData.cv.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cv-view-secondary-btn"
+                >
+                  <Eye size={15} />
+                  <span>{t.cvViewBtn}</span>
+                </a>
+              </div>
+            </SpotlightCard>
+          </ScrollReveal>
         </section>
 
-        {/* 📐 SECCIÓN CERTIFICACIONES OFICIALES */}
-        <section id="certificaciones" style={{ marginBottom: '60px' }}>
-          <div className="section-header-editorial">
-            <div>
-              <h2 className="section-title-editorial">
-                <Award size={18} style={{ color: 'var(--accent-color)' }} />
-                {t.certificationsTitle}
-              </h2>
-              <span className="section-subtitle-editorial">
-                {t.certificationsSubtitle}
-              </span>
+        {/* ================================================================
+            03. TECH STACK BENTO GRID (Niladri-inspired 3-Column Cards)
+            ================================================================ */}
+        <section id="stack" className="portfolio-section">
+          <ScrollReveal>
+            <div className="section-header-editorial">
+              <div>
+                <span className="section-index">[ 03 / TECH STACK ]</span>
+                <h2 className="section-title-editorial">{t.stackTitle}</h2>
+                <span className="section-subtitle-editorial">{t.stackSubtitle}</span>
+              </div>
             </div>
-            <span className="section-index">{t.certificationsIndex}</span>
+          </ScrollReveal>
+
+          <div className="stack-bento-grid">
+            {stackGroups.map((group, gIdx) => (
+              <ScrollReveal key={group.title} delay={gIdx * 70}>
+                <SpotlightCard className="stack-bento-card">
+                  <div className="stack-bento-header">
+                    <span className="stack-bento-icon">{group.icon}</span>
+                    <h3 className="stack-bento-title">{group.title}</h3>
+                  </div>
+                  <div className="stack-tiles-grid">
+                    {group.skills.map((skill) => (
+                      <div
+                        key={skill.name}
+                        className={`stack-skill-tile ${skill.core ? 'is-core' : 'is-eco'}`}
+                      >
+                        <span className="skill-tile-dot" />
+                        <span className="skill-tile-name">{skill.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </SpotlightCard>
+              </ScrollReveal>
+            ))}
           </div>
+        </section>
+
+        {/* ================================================================
+            04. OFFICIAL CERTIFICATIONS
+            ================================================================ */}
+        <section id="certificaciones" className="portfolio-section">
+          <ScrollReveal>
+            <div className="section-header-editorial">
+              <div>
+                <span className="section-index">{t.certificationsIndex}</span>
+                <h2 className="section-title-editorial">{t.certificationsTitle}</h2>
+                <span className="section-subtitle-editorial">{t.certificationsSubtitle}</span>
+              </div>
+            </div>
+          </ScrollReveal>
 
           <div className="certifications-grid">
             {portfolioData.certifications.map((cert, idx) => (
-              <div key={idx} className="certification-card">
-                <div className="cert-card-header">
-                  <span className="cert-vendor-tag">[ {cert.badge} ]</span>
-                  <span className="cert-type-pill">
-                    <CheckCircle2 size={12} style={{ color: 'var(--accent-color)' }} />
-                    {cert.date}
-                  </span>
-                </div>
-
-                <h3 className="cert-title">{cert.title}</h3>
-
-                <div className="cert-issuer-meta">
-                  <span className="cert-issuer-name">{cert.issuer}</span>
-                  <span className="cert-category-badge">
-                    {lang === 'en' && cert.categoryEn ? cert.categoryEn : cert.category}
-                  </span>
-                </div>
-
-                <p className="cert-description">
-                  {lang === 'en' && cert.descriptionEn ? cert.descriptionEn : cert.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 📐 SECCIÓN CURRÍCULUM VITAE */}
-        <section id="curriculum" style={{ marginBottom: '60px' }}>
-          <div className="section-header-editorial">
-            <h2 className="section-title-editorial">
-              <FileText size={18} style={{ color: 'var(--accent-color)' }} />
-              {t.cvTitle}
-            </h2>
-            <span className="section-index">{t.cvIndex}</span>
-          </div>
-
-          <div className="cv-dossier-card">
-            <div className="blueprint-overlay" />
-            <div className="blueprint-cropmark crop-tl" />
-            <div className="blueprint-cropmark crop-tr" />
-            <div className="blueprint-cropmark crop-bl" />
-            <div className="blueprint-cropmark crop-br" />
-
-            <div className="cv-dossier-header">
-              <div className="cv-dossier-header-left">
-                <span className="mono-tag">[ {t.cvOfficialPdf} ]</span>
-                <h3 className="cv-dossier-title">{portfolioData.cv.role}</h3>
-                <p className="cv-dossier-summary">{portfolioData.cv.summary}</p>
-              </div>
-
-              <div className="cv-dossier-meta-badge">
-                <div className="cv-file-badge">
-                  <span className="cv-file-ext">PDF</span>
-                  <span className="cv-file-size">{portfolioData.cv.fileSize}</span>
-                </div>
-                <span className="cv-file-version">
-                  {lang === 'en' ? 'UPDATED ' : 'ACTUALIZADO '}
-                  {portfolioData.cv.lastUpdated}
-                </span>
-              </div>
-            </div>
-
-            <div className="cv-badges-row">
-              {portfolioData.cv.badges.map((badge, idx) => (
-                <span key={idx} className="cv-badge-item">
-                  <span className="cv-badge-dot" />
-                  {badge}
-                </span>
-              ))}
-            </div>
-
-            <div className="cv-highlights-grid">
-              {portfolioData.cv.highlights.map((item, idx) => (
-                <div key={idx} className="cv-highlight-row">
-                  <span className="cv-highlight-label">{item.label}</span>
-                  <span className="cv-highlight-value">{item.value}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="cv-actions-bar">
-              <a
-                href={portfolioData.cv.fileUrl}
-                download={portfolioData.cv.fileName}
-                onClick={handleDownloadCV}
-                className="cv-download-primary-btn"
-              >
-                <FileDown size={15} />
-                <span>{t.cvDownloadBtn}</span>
-                <span className="cv-btn-kbd">[{portfolioData.cv.fileSize}]</span>
-              </a>
-
-              <a
-                href={portfolioData.cv.fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cv-view-secondary-btn"
-              >
-                <Eye size={15} />
-                <span>{t.cvViewBtn}</span>
-                <ExternalLink size={12} />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* 📐 SECCIÓN TECH STACK / ESPECIFICACIONES TÉCNICAS */}
-        <section id="stack" style={{ marginBottom: '60px' }}>
-          <div className="section-header-editorial">
-            <h2 className="section-title-editorial">
-              <Terminal size={18} style={{ color: 'var(--accent-color)' }} />
-              {t.stackTitle}
-            </h2>
-            <span className="section-index">[ STACK_07 ]</span>
-          </div>
-
-          <table className="skills-spec-table">
-            <thead>
-              <tr>
-                <th style={{ width: '30%' }}>{lang === 'en' ? 'Category' : 'Categoría'}</th>
-                <th style={{ width: '70%' }}>{lang === 'en' ? 'Technologies & Infrastructure' : 'Tecnologías e Infraestructura'}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="skill-category-name">{t.stackFrontend}</td>
-                <td className="skill-list-mono">
-                  <span className="skill-list-item">JavaScript (ES6+)</span>
-                  <span className="skill-list-item">React.js</span>
-                  <span className="skill-list-item">Angular JS</span>
-                  <span className="skill-list-item">TypeScript</span>
-                  <span className="skill-list-item">HTML5 / Modern CSS</span>
-                  <span className="skill-list-item">Mithril.js</span>
-                  <span className="skill-list-item">TailwindCSS</span>
-                  <span className="skill-list-item">Next.js</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="skill-category-name">{t.stackBackend}</td>
-                <td className="skill-list-mono">
-                  <span className="skill-list-item">Node.js</span>
-                  <span className="skill-list-item">PHP / Laravel</span>
-                  <span className="skill-list-item">Java</span>
-                  <span className="skill-list-item">APIs REST</span>
-                  <span className="skill-list-item">Arquitectura MVC</span>
-                  <span className="skill-list-item">WebSockets</span>
-                  <span className="skill-list-item">SignalR</span>
-                  <span className="skill-list-item">MySQL</span>
-                  <span className="skill-list-item">PostgreSQL</span>
-                  <span className="skill-list-item">MongoDB</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="skill-category-name">{lang === 'en' ? 'CMS & Cloud' : 'CMS & Cloud'}</td>
-                <td className="skill-list-mono">
-                  <span className="skill-list-item">WordPress</span>
-                  <span className="skill-list-item">Drupal</span>
-                  <span className="skill-list-item">AWS (Technical Essentials)</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="skill-category-name">{t.stackTools}</td>
-                <td className="skill-list-mono">
-                  <span className="skill-list-item">Git / GitHub</span>
-                  <span className="skill-list-item">Grunt</span>
-                  <span className="skill-list-item">Vite</span>
-                  <span className="skill-list-item">Vercel</span>
-                  <span className="skill-list-item">Docker</span>
-                  <span className="skill-list-item">ESLint</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        {/* 📐 SECCIÓN FORMULARIO DE CONTACTO TÉCNICO & WHATSAPP */}
-        <section id="contacto" style={{ marginBottom: '60px' }}>
-          <div className="section-header-editorial">
-            <div>
-              <h2 className="section-title-editorial">
-                <Mail size={18} style={{ color: 'var(--accent-color)' }} />
-                {t.contactTitle}
-              </h2>
-              <span className="section-subtitle-editorial">{t.contactSubtitle}</span>
-            </div>
-            <span className="section-index">{t.contactIndex}</span>
-          </div>
-
-          <form onSubmit={handleFormSubmit} className="technical-contact-form">
-            <div className="contact-form-grid">
-              <div className="form-group-technical">
-                <label className="form-label-technical">{lang === 'en' ? 'Sender / Name' : 'Nombre o Empresa'}</label>
-                <input
-                  type="text"
-                  className="form-input-technical"
-                  placeholder={t.contactNamePlaceholder}
-                  required
-                  value={emailForm.name}
-                  onChange={(e) => setEmailForm({ ...emailForm, name: e.target.value })}
-                />
-              </div>
-              <div className="form-group-technical">
-                <label className="form-label-technical">{lang === 'en' ? 'Your Email' : 'Tu Correo Electrónico'}</label>
-                <input
-                  type="email"
-                  className="form-input-technical"
-                  placeholder={t.contactEmailPlaceholder}
-                  required
-                  value={emailForm.email}
-                  onChange={(e) => setEmailForm({ ...emailForm, email: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="form-group-technical">
-              <label className="form-label-technical">{lang === 'en' ? 'Message / Details' : 'Mensaje o Propuesta'}</label>
-              <textarea
-                className="form-input-technical form-textarea-technical"
-                placeholder={t.contactMessagePlaceholder}
-                required
-                rows={4}
-                value={emailForm.message}
-                onChange={(e) => setEmailForm({ ...emailForm, message: e.target.value })}
-              />
-            </div>
-
-            <button type="submit" className="form-submit-technical-btn">
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Send size={12} />
-                {t.contactSendBtn}
-              </span>
-            </button>
-          </form>
-
-          {/* DUAL DIRECT CONTACT ACTIONS: Email & WhatsApp */}
-          <div className="contact-quick-actions-grid">
-            {/* Direct Email Card */}
-            <div onClick={copyEmailToClipboard} className="dashboard-mail-bar" role="button" tabIndex={0} title={t.contactCopyEmail}>
-              <div className="mail-bar-details">
-                <div className="mail-bar-icon-wrap">
-                  <Mail size={14} />
-                </div>
-                <div>
-                  <p className="contact-bar-sub">{t.contactDirectEmail}</p>
-                  <p className="contact-bar-main">{portfolioData.main.email}</p>
-                </div>
-              </div>
-              <div style={{ color: 'var(--text-muted)' }}>
-                {copied ? <Check size={16} style={{ color: 'var(--accent-color)' }} /> : <Copy size={14} />}
-              </div>
-            </div>
-
-            {/* Direct WhatsApp Card */}
-            <a
-              href="https://wa.me/34633344337?text=Hola%20Alejandro,%20he%20visto%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20contactar%20contigo."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="dashboard-whatsapp-bar"
-              title="Abrir chat directo en WhatsApp"
-            >
-              <div className="mail-bar-details">
-                <div className="whatsapp-bar-icon-wrap">
-                  <MessageCircle size={15} />
-                </div>
-                <div>
-                  <p className="contact-bar-sub">{lang === 'en' ? 'Instant Chat / WhatsApp' : 'Chat Instantáneo / WhatsApp'}</p>
-                  <p className="contact-bar-main">+34 633 344 337</p>
-                </div>
-              </div>
-              <div className="contact-online-badge">
-                <span className="online-dot" />
-                <span>{lang === 'en' ? 'DIRECT' : 'DIRECTO'}</span>
-                <ArrowUpRight size={13} />
-              </div>
-            </a>
-          </div>
-        </section>
-
-        {/* 📐 SECCIÓN REDES SOCIALES */}
-        <section style={{ marginBottom: '60px' }}>
-          <div className="section-header-editorial">
-            <h2 className="section-title-editorial">
-              <Share2 size={18} style={{ color: 'var(--accent-color)' }} />
-              {t.socialsTitle}
-            </h2>
-            <span className="section-index">{t.socialsIndex}</span>
-          </div>
-
-          <div className="socials-grid-technical">
-            {[
-              {
-                name: 'GitHub',
-                handle: '@alehinarejos',
-                tag: '[ DEV / REPOSITORIOS ]',
-                url: portfolioData.socials.github,
-                description: lang === 'en'
-                  ? 'Open source software, personal projects, collaborations, and active repositories.'
-                  : 'Código abierto, proyectos personales, colaboraciones y repositorios de desarrollo continuo.',
-                icon: (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-                    <path d="M9 18c-4.51 2-5-2-7-2" />
-                  </svg>
-                )
-              },
-              {
-                name: 'LinkedIn',
-                handle: 'Alejandro Hinarejos González',
-                tag: '[ PROFESIONAL / RED ]',
-                url: portfolioData.socials.linkedin,
-                description: lang === 'en'
-                  ? 'Professional profile, engineering background, academic records, and network.'
-                  : 'Perfil laboral, experiencia profesional, formación académica y red de contactos en tecnología.',
-                icon: (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                    <rect x="2" y="9" width="4" height="12" />
-                    <circle cx="4" cy="4" r="2" />
-                  </svg>
-                )
-              },
-              {
-                name: 'Instagram',
-                handle: '@alehinarejos',
-                tag: '[ SOCIAL / PERSONAL ]',
-                url: portfolioData.socials.instagram,
-                description: lang === 'en'
-                  ? 'Digital lifestyle, creative projects, news, and personal interests.'
-                  : 'Presencia digital, proyectos creativos, actualidad y faceta personal.',
-                icon: (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                  </svg>
-                )
-              }
-            ].map((channel) => (
-              <a
-                key={channel.name}
-                href={channel.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-card-technical"
-              >
-                <div className="social-card-header">
-                  <div className="social-card-icon-wrap">
-                    {channel.icon}
+              <ScrollReveal key={cert.title} delay={idx * 55}>
+                <SpotlightCard className="certification-card">
+                  <div className="cert-card-header">
+                    <span className="cert-vendor-tag">[ {cert.badge} ]</span>
+                    <span className="cert-type-pill">
+                      <CheckCircle2 size={12} style={{ color: 'var(--accent-color)' }} />
+                      {lang === 'en' && cert.dateEn ? cert.dateEn : cert.date}
+                    </span>
                   </div>
-                  <span className="mono-tag">{channel.tag}</span>
-                </div>
-
-                <div className="social-card-body">
-                  <h3 className="social-card-title">{channel.name}</h3>
-                  <span className="social-card-handle">{channel.handle}</span>
-                  <p className="social-card-description">{channel.description}</p>
-                </div>
-
-                <div className="social-card-action">
-                  <span>{lang === 'en' ? 'Visit profile' : 'Visitar perfil'}</span>
-                  <ExternalLink size={12} />
-                </div>
-              </a>
+                  <h3 className="cert-title">{cert.title}</h3>
+                  <div className="cert-issuer-meta">
+                    <span className="cert-issuer-name">{cert.issuer}</span>
+                    <span className="cert-category-badge">
+                      {lang === 'en' && cert.categoryEn ? cert.categoryEn : cert.category}
+                    </span>
+                  </div>
+                  <p className="cert-description">
+                    {lang === 'en' && cert.descriptionEn ? cert.descriptionEn : cert.description}
+                  </p>
+                </SpotlightCard>
+              </ScrollReveal>
             ))}
           </div>
         </section>
 
-        {/* 📐 PIE DE PÁGINA */}
+        {/* ================================================================
+            05. ABOUT ME (Niladri-inspired 2-Column Split + Live Telemetry)
+            ================================================================ */}
+        <section id="sobre-mi" className="portfolio-section">
+          <ScrollReveal>
+            <div className="section-header-editorial">
+              <div>
+                <span className="section-index">
+                  {lang === 'en' ? '[ 05 / ABOUT ME ]' : '[ 05 / SOBRE MÍ ]'}
+                </span>
+                <h2 className="section-title-editorial">{t.aboutTitle}</h2>
+                <span className="section-subtitle-editorial">{t.aboutSubtitle}</span>
+              </div>
+            </div>
+          </ScrollReveal>
+
+          <div className="about-split-grid">
+            <ScrollReveal>
+              <DeveloperTelemetryCard lang={lang} />
+            </ScrollReveal>
+
+            <ScrollReveal delay={90}>
+              <SpotlightCard className="about-narrative-card">
+                <h3 className="about-lead-heading">
+                  {lang === 'en' ? portfolioData.about.titleEn : portfolioData.about.title}
+                </h3>
+
+                <div className="about-paragraphs-flow">
+                  {(lang === 'en'
+                    ? portfolioData.about.paragraphsEn
+                    : portfolioData.about.paragraphs
+                  ).map((p, idx) => (
+                    <p key={idx}>{p}</p>
+                  ))}
+                </div>
+
+                <div className="about-quick-facts">
+                  <h4 className="quick-facts-heading">{t.quickFactsTitle}</h4>
+                  <ul className="quick-facts-list">
+                    {(lang === 'en'
+                      ? portfolioData.about.quickFactsEn
+                      : portfolioData.about.quickFacts
+                    ).map((fact, idx) => (
+                      <li key={idx}>
+                        <CheckCircle2 size={14} style={{ color: 'var(--accent-color)' }} />
+                        <span>{fact}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </SpotlightCard>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* ================================================================
+            06. UNIFIED CONTACT & SOCIAL CHANNELS
+            ================================================================ */}
+        <section id="contacto" className="portfolio-section">
+          <ScrollReveal>
+            <div className="section-header-editorial">
+              <div>
+                <span className="section-index">{t.contactIndex}</span>
+                <h2 className="section-title-editorial">{t.contactTitle}</h2>
+                <span className="section-subtitle-editorial">{t.contactSubtitle}</span>
+              </div>
+            </div>
+          </ScrollReveal>
+
+          <div className="contact-unified-grid">
+            {/* Left: Direct Form */}
+            <ScrollReveal>
+              <SpotlightCard className="technical-contact-form-wrap">
+                <form onSubmit={handleFormSubmit} className="technical-contact-form">
+                  <div className="contact-form-grid">
+                    <div className="form-group-technical">
+                      <label className="form-label-technical">
+                        {lang === 'en' ? 'Name / Company' : 'Nombre o Empresa'}
+                      </label>
+                      <input
+                        type="text"
+                        className="form-input-technical"
+                        placeholder={t.contactNamePlaceholder}
+                        required
+                        value={emailForm.name}
+                        onChange={(e) => setEmailForm({ ...emailForm, name: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-group-technical">
+                      <label className="form-label-technical">
+                        {lang === 'en' ? 'Email Address' : 'Correo Electrónico'}
+                      </label>
+                      <input
+                        type="email"
+                        className="form-input-technical"
+                        placeholder={t.contactEmailPlaceholder}
+                        required
+                        value={emailForm.email}
+                        onChange={(e) => setEmailForm({ ...emailForm, email: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group-technical">
+                    <label className="form-label-technical">
+                      {lang === 'en' ? 'Message' : 'Mensaje o Propuesta'}
+                    </label>
+                    <textarea
+                      className="form-input-technical form-textarea-technical"
+                      placeholder={t.contactMessagePlaceholder}
+                      required
+                      rows={4}
+                      value={emailForm.message}
+                      onChange={(e) => setEmailForm({ ...emailForm, message: e.target.value })}
+                    />
+                  </div>
+
+                  <button type="submit" className="form-submit-technical-btn">
+                    <Send size={13} />
+                    <span>{t.contactSendBtn}</span>
+                  </button>
+                </form>
+              </SpotlightCard>
+            </ScrollReveal>
+
+            {/* Right: Direct Channels & Social Profiles */}
+            <ScrollReveal delay={90}>
+              <div className="contact-channels-stack">
+                <button
+                  type="button"
+                  onClick={copyEmailToClipboard}
+                  className="channel-action-card"
+                >
+                  <div className="mail-bar-details">
+                    <div className="mail-bar-icon-wrap">
+                      <Mail size={16} />
+                    </div>
+                    <div style={{ textAlign: 'left' }}>
+                      <p className="contact-bar-sub">{t.contactDirectEmail}</p>
+                      <p className="contact-bar-main">{portfolioData.main.email}</p>
+                    </div>
+                  </div>
+                  <span className="channel-right-icon">
+                    {copied ? (
+                      <Check size={16} style={{ color: '#34d399' }} />
+                    ) : (
+                      <Copy size={15} />
+                    )}
+                  </span>
+                </button>
+
+                <a
+                  href="https://wa.me/34633344337?text=Hola%20Alejandro,%20he%20visto%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20contactar%20contigo."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="dashboard-whatsapp-bar"
+                >
+                  <div className="mail-bar-details">
+                    <div className="whatsapp-bar-icon-wrap">
+                      <MessageCircle size={16} />
+                    </div>
+                    <div>
+                      <p className="contact-bar-sub">WhatsApp Direct</p>
+                      <p className="contact-bar-main">{portfolioData.main.phone}</p>
+                    </div>
+                  </div>
+                  <div className="contact-online-badge">
+                    <span className="online-dot" />
+                    <span>24×7</span>
+                    <ArrowUpRight size={13} />
+                  </div>
+                </a>
+
+                <div className="social-mini-cards-row">
+                  <a
+                    href={portfolioData.socials.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="social-mini-card"
+                  >
+                    <div>
+                      <span className="mono-tag">LINKEDIN</span>
+                      <p className="social-mini-handle">Alejandro Hinarejos</p>
+                    </div>
+                    <ArrowUpRight size={15} />
+                  </a>
+
+                  <a
+                    href={portfolioData.socials.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="social-mini-card"
+                  >
+                    <div>
+                      <span className="mono-tag">GITHUB</span>
+                      <p className="social-mini-handle">@alehinarejos</p>
+                    </div>
+                    <ArrowUpRight size={15} />
+                  </a>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* ================================================================
+            FOOTER
+            ================================================================ */}
         <footer className="editorial-footer">
-          <p>© {new Date().getFullYear()} {t.footerRights}</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="footer-left-brand">
+            <span className="brand-monogram small">AH</span>
+            <p>© {new Date().getFullYear()} {t.footerRights}</p>
+          </div>
+          <div className="footer-right-meta">
             <button
+              type="button"
+              onClick={copyPortfolioLink}
+              className="footer-command-hint"
+            >
+              [ {copiedLink ? t.copied : t.share} ]
+            </button>
+            <button
+              type="button"
               onClick={() => setIsCommandMenuOpen(true)}
               className="footer-command-hint"
-              title="Atajo de teclado ⌘K"
             >
-              [ {t.commands} ]
+              [ ⌘K ]
             </button>
-            <p>[ {t.footerStackNotice} ]</p>
+            <span>{t.footerStackNotice}</span>
           </div>
         </footer>
 
         {/* HUD Toast Alerts */}
         <div className={`toast ${copied ? 'show' : ''}`}>
           <Check size={14} />
-          <span>[ STATUS: {t.contactCopied} ]</span>
+          <span>{t.contactCopied}</span>
         </div>
-
         <div className={`toast ${copiedLink ? 'show' : ''}`}>
           <Check size={14} />
-          <span>[ STATUS: {lang === 'en' ? 'PORTFOLIO LINK COPIED' : 'ENLACE COPIADO'} ]</span>
+          <span>{lang === 'en' ? 'Portfolio URL copied' : 'Enlace copiado al portapapeles'}</span>
         </div>
-
         <div className={`toast ${submitted ? 'show' : ''}`}>
           <Check size={14} />
-          <span>[ STATUS: {lang === 'en' ? 'OPENING EMAIL CLIENT...' : 'ABRIENDO CLIENTE DE CORREO...'} ]</span>
+          <span>{lang === 'en' ? 'Opening email client...' : 'Abriendo cliente de correo...'}</span>
         </div>
-
         <div className={`toast ${downloadedCV ? 'show' : ''}`}>
           <Check size={14} />
-          <span>[ STATUS: {lang === 'en' ? 'CV DOWNLOAD STARTED' : 'DESCARGA DE CV INICIADA'} ]</span>
+          <span>{lang === 'en' ? 'Downloading CV PDF...' : 'Iniciando descarga del CV...'}</span>
         </div>
+      </main>
 
-      </div>
-
-      {/* 🧭 APPLE-STYLE FLOATING DOCK */}
-      <FloatingDock
-        lang={lang}
-        onToggleLang={toggleLang}
-        onOpenCommand={() => setIsCommandMenuOpen(true)}
-        onToggleSettings={() => setIsSettingsOpen(prev => !prev)}
-        isSettingsOpen={isSettingsOpen}
-      />
-
-      {/* 🚀 COMMAND PALETTE MODAL (⌘K / CTRL+K) */}
+      {/* 🚀 KEYBOARD-NAVIGABLE COMMAND PALETTE MODAL (⌘K / CTRL+K) */}
       {isCommandMenuOpen && (
-        <div className="command-palette-backdrop" onClick={() => setIsCommandMenuOpen(false)}>
+        <div
+          className="command-palette-backdrop"
+          onClick={() => setIsCommandMenuOpen(false)}
+        >
           <div
             className="command-palette-modal"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={handleCommandKeyDown}
             role="dialog"
             aria-modal="true"
+            aria-label={t.commands}
           >
-            {/* Input Header */}
             <div className="command-input-wrap">
               <Search size={16} className="command-search-icon" />
               <input
                 type="text"
                 autoFocus
-                placeholder={lang === 'en' ? 'Type a command or search sections...' : 'Escribe un comando o busca secciones...'}
+                placeholder={
+                  lang === 'en'
+                    ? 'Search sections, actions, or themes...'
+                    : 'Busca secciones, acciones o temas...'
+                }
                 className="command-search-input"
                 value={commandQuery}
-                onChange={(e) => setCommandQuery(e.target.value)}
+                onChange={(e) => {
+                  setCommandQuery(e.target.value);
+                  setActiveCommandIdx(0);
+                }}
               />
               <button
+                type="button"
                 onClick={() => setIsCommandMenuOpen(false)}
                 className="command-close-btn"
-                title="Cerrar paleta"
               >
                 <span className="command-kbd-esc">ESC</span>
                 <X size={14} />
               </button>
             </div>
 
-            {/* Command List Results */}
-            <div className="command-results-list">
-              {filteredCommandGroups.length === 0 ? (
+            <div className="command-results-list" ref={commandListRef}>
+              {groupedCommands.length === 0 ? (
                 <div className="command-empty-state">
-                  <span>{lang === 'en' ? `No commands found for "${commandQuery}"` : `No se encontraron comandos para "${commandQuery}"`}</span>
+                  <span>
+                    {lang === 'en'
+                      ? `No results for "${commandQuery}"`
+                      : `Sin resultados para "${commandQuery}"`}
+                  </span>
                 </div>
               ) : (
-                filteredCommandGroups.map((group, gIdx) => (
-                  <div key={gIdx} className="command-group-block">
-                    <div className="command-group-title">{group.group}</div>
+                groupedCommands.map(([groupName, entries]) => (
+                  <div key={groupName} className="command-group-block">
+                    <div className="command-group-title">{groupName}</div>
                     <div className="command-group-items">
-                      {group.items.map((item, iIdx) => (
+                      {entries.map(({ item, flatIdx }) => (
                         <button
-                          key={iIdx}
+                          key={item.label}
+                          type="button"
+                          data-cmd-idx={flatIdx}
+                          onMouseEnter={() => setActiveCommandIdx(flatIdx)}
                           onClick={item.action}
-                          className="command-item-btn"
+                          className={`command-item-btn ${
+                            activeCommandIdx === flatIdx ? 'is-selected' : ''
+                          }`}
                         >
                           <div className="command-item-left">
                             <span className="command-item-icon">{item.icon}</span>
                             <span className="command-item-label">{item.label}</span>
                           </div>
-                          {item.tag && (
-                            <span className="command-item-tag">{item.tag}</span>
-                          )}
+                          {item.tag && <span className="command-item-tag">{item.tag}</span>}
                         </button>
                       ))}
                     </div>
@@ -1416,22 +1471,23 @@ function App() {
               )}
             </div>
 
-            {/* Footer Quick Keys */}
             <div className="command-palette-footer">
               <span className="command-footer-tip">
-                <span className="command-kbd">↑↓</span> {lang === 'en' ? 'navigate' : 'para navegar'}
+                <span className="command-kbd">↑↓</span>{' '}
+                {lang === 'en' ? 'navigate' : 'navegar'}
               </span>
               <span className="command-footer-tip">
-                <span className="command-kbd">↵</span> {lang === 'en' ? 'select' : 'para seleccionar'}
+                <span className="command-kbd">↵</span>{' '}
+                {lang === 'en' ? 'execute' : 'ejecutar'}
               </span>
               <span className="command-footer-tip">
-                <span className="command-kbd">ESC</span> {lang === 'en' ? 'exit' : 'para salir'}
+                <span className="command-kbd">ESC</span>{' '}
+                {lang === 'en' ? 'close' : 'cerrar'}
               </span>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }

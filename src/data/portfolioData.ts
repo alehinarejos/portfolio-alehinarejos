@@ -13,21 +13,18 @@ export interface Project {
   link: string;
   demoUrl?: string;
   previewImage?: string;
+  mockupType?: 'browser' | 'iphone' | 'blueprint';
   tech?: string[];
-  category?: string;
+  category?: 'FRONT_END' | 'MÓVIL_IOS' | 'FULL_STACK';
   role?: string;
+  roleEn?: string;
   featured?: boolean;
-}
-
-export interface StatItem {
-  value: string;
-  label: string;
-  detail: string;
 }
 
 export interface Education {
   date: string;
   title: string;
+  titleEn?: string;
   subtitle: string;
   description: string;
   descriptionEn?: string;
@@ -35,6 +32,7 @@ export interface Education {
 
 export interface Certification {
   date: string;
+  dateEn?: string;
   title: string;
   issuer: string;
   badge: string;
@@ -47,7 +45,11 @@ export interface Certification {
 export interface WorkExperience {
   date: string;
   title: string;
+  titleEn?: string;
   company: string;
+  companyEn?: string;
+  highlightsMetrics?: string[];
+  highlightsMetricsEn?: string[];
   description: string;
   descriptionEn?: string;
 }
@@ -62,19 +64,26 @@ export interface MainInfo {
   title: string;
   name: string;
   email: string;
+  phone: string;
   logo: string;
 }
 
 export interface HomepageInfo {
-  title: string;
+  headline: string;
+  headlineEn: string;
   description: string;
+  descriptionEn: string;
+  scrambleRoles: string[];
+  scrambleRolesEn: string[];
 }
 
 export interface AboutInfo {
   title: string;
-  titleEn?: string;
-  description: string;
-  descriptionEn?: string;
+  titleEn: string;
+  paragraphs: string[];
+  paragraphsEn: string[];
+  quickFacts: string[];
+  quickFactsEn: string[];
 }
 
 export interface ResumeInfo {
@@ -83,12 +92,11 @@ export interface ResumeInfo {
   fileSize: string;
   lastUpdated: string;
   role: string;
+  roleEn: string;
   summary: string;
+  summaryEn: string;
   badges: string[];
-  highlights: {
-    label: string;
-    value: string;
-  }[];
+  badgesEn: string[];
 }
 
 export interface PortfolioData {
@@ -96,7 +104,6 @@ export interface PortfolioData {
   socials: Socials;
   homepage: HomepageInfo;
   about: AboutInfo;
-  stats: StatItem[];
   projects: Project[];
   education: Education[];
   certifications: Certification[];
@@ -106,387 +113,375 @@ export interface PortfolioData {
 
 export const portfolioData: PortfolioData = {
   main: {
-    title: "Portfolio by Alejandro Hinarejos",
-    name: "Alejandro Hinarejos",
-    email: "jandrohinarejos@gmail.com",
-    logo: "/logo.png",
+    title: 'Portfolio by Alejandro Hinarejos',
+    name: 'Alejandro Hinarejos',
+    email: 'jandrohinarejos@gmail.com',
+    phone: '+34 633 344 337',
+    logo: '/logo.png',
   },
 
   socials: {
-    github: "https://github.com/alehinarejos",
-    linkedin: "https://linkedin.com/in/alejandro-hinarejos-gonzalez-0b7982276/",
-    instagram: "https://instagram.com/alehinarejos"
+    github: 'https://github.com/alehinarejos',
+    linkedin: 'https://linkedin.com/in/alejandro-hinarejos-gonzalez-0b7982276/',
+    instagram: 'https://instagram.com/alehinarejos',
   },
 
-  stats: [
-    { value: "+1 año", label: "EXP. EN EMPRESA", detail: "Digital Value (1 año 2 meses)" },
-    { value: "5", label: "CERTIFICACIONES", detail: "AWS, Microsoft MTA & AI" },
-    { value: "2", label: "TITULACIONES OFICIALES", detail: "CFGS DAM + CFGS DAW" },
-    { value: "100%", label: "DISPONIBILIDAD", detail: "Incorporación inmediata" }
-  ],
-
   homepage: {
-    title: "Alejandro Hinarejos, \nFull Stack Developer",
+    headline: 'Diseño y construyo productos web rápidos y escalables',
+    headlineEn: 'I design & engineer fast, scalable web products',
     description:
-      "Desarrollador full stack afincado en Valencia, especializado en construir aplicaciones web escalables con JavaScript, Angular y React, e integrar APIs bajo arquitecturas MVC. Experiencia profesional en DIGITAL VALUE S.L reduciendo ~20% tiempos de carga y acelerando ~30% las entregas mediante componentes reutilizables. Conocimientos sólidos de backend (Laravel, Node.js) y bases de datos relacionales y no relacionales (MySQL, PostgreSQL, MongoDB).",
+      'Desarrollador Full-Stack en Valencia especializado en React, TypeScript, Next.js y arquitecturas API REST (Node.js / Laravel). Experiencia en empresa reduciendo ~20% los tiempos de carga y acelerando ~30% la entrega de producto.',
+    descriptionEn:
+      'Full-Stack Developer based in Valencia specializing in React, TypeScript, Next.js, and REST API architectures (Node.js / Laravel). Proven industry impact cutting load times by ~20% and accelerating delivery by ~30%.',
+    scrambleRoles: [
+      'Full-Stack Developer',
+      'React & TypeScript Engineer',
+      'Arquitecturas Web & APIs REST',
+      'iOS Native · Swift & SwiftUI',
+    ],
+    scrambleRolesEn: [
+      'Full-Stack Developer',
+      'React & TypeScript Engineer',
+      'Web Architectures & REST APIs',
+      'Native iOS · Swift & SwiftUI',
+    ],
   },
 
   about: {
-    title: "Hola, \nsoy Alejandro Hinarejos. \nVivo en Valencia, España.",
-    titleEn: "Hello, \nI'm Alejandro Hinarejos. \nBased in Valencia, Spain.",
-    description:
-      "Soy desarrollador full stack afincado en Valencia, especializado en construir aplicaciones web escalables con JavaScript, Angular y React, e integrar APIs bajo arquitecturas MVC.\n\nComo Programador Full-Stack en Digital Value, he trabajado en el desarrollo y despliegue de ecosistemas web con WordPress y Drupal, reduciendo en torno a un 20% los tiempos de carga y acelerando en un 30% la entrega de nuevos productos digitales mediante sistemas de componentes reutilizables.\n\nComplemento mi perfil front-end con conocimientos prácticos de backend (Laravel, Node.js) y bases de datos relacionales y no relacionales (MySQL, PostgreSQL, MongoDB), desarrollados en proyectos personales y formativos.\n\nTecnologías: JavaScript · Angular · React · PHP · Laravel · Node.js · MySQL · PostgreSQL · MongoDB · HTML5 · CSS3 · APIs REST · MVC · WordPress · Drupal · Git.\n\nDisponible para nuevas oportunidades como desarrollador full stack. Abierto a hablar — puedes contactarme directamente por correo en jandrohinarejos@gmail.com.",
-    descriptionEn:
-      "I am a full stack developer based in Valencia, specialized in building scalable web applications with JavaScript, Angular, and React, and integrating APIs under MVC architectures.\n\nAs a Full-Stack Developer at Digital Value, I worked on the development and deployment of web ecosystems using WordPress and Drupal, reducing load times by ~20% and accelerating digital product delivery times by ~30% through reusable component systems.\n\nI complement my front-end profile with practical backend knowledge (Laravel, Node.js) and relational and non-relational databases (MySQL, PostgreSQL, MongoDB), developed across personal and educational projects.\n\nTechnologies: JavaScript · Angular · React · PHP · Laravel · Node.js · MySQL · PostgreSQL · MongoDB · HTML5 · CSS3 · REST APIs · MVC · WordPress · Drupal · Git.\n\nAvailable for new opportunities as a full stack developer. Open to talk — feel free to reach out directly at jandrohinarejos@gmail.com."
+    title: 'Ingeniería orientada a rendimiento, diseño cuidado y código mantenible.',
+    titleEn: 'Performance-driven engineering, thoughtful UI, and maintainable code.',
+    paragraphs: [
+      'Soy desarrollador Full-Stack afincado en Valencia, especializado en crear aplicaciones web modernas con TypeScript, React y Next.js, conectadas a backends sólidos bajo arquitecturas MVC y APIs REST.',
+      'Durante mi etapa como Programador Full-Stack en Digital Value S.L. desarrollé y desplegué ecosistemas digitales de alto tráfico, logrando reducir ~20% los tiempos de carga y acelerar ~30% el lanzamiento de nuevos productos mediante sistemas de componentes reutilizables.',
+      'Combino doble titulación superior en desarrollo de software (CFGS DAW + CFGS DAM), exploración nativa en iOS con SwiftUI y 5 certificaciones técnicas en Cloud (AWS), Microsoft e Inteligencia Artificial.',
+    ],
+    paragraphsEn: [
+      'I am a Full-Stack Developer based in Valencia, Spain, focused on crafting modern web applications with TypeScript, React, and Next.js backed by clean MVC architectures and RESTful APIs.',
+      'During my tenure as a Full-Stack Developer at Digital Value S.L., I built and shipped production web ecosystems—reducing page load times by ~20% and accelerating new product delivery by ~30% through reusable UI component libraries.',
+      'I combine dual Higher National Diplomas in Web & Cross-Platform Development (DAW + DAM), native iOS development in SwiftUI, and 5 official certifications across AWS Cloud, Microsoft, and Artificial Intelligence.',
+    ],
+    quickFacts: [
+      'Ubicado en Valencia, España (remoto, híbrido o presencial)',
+      'Doble titulación oficial: CFGS DAW + CFGS DAM',
+      'Incorporación inmediata y vehículo propio',
+      'Enfoque en rendimiento, DX y sistemas de diseño',
+    ],
+    quickFactsEn: [
+      'Based in Valencia, Spain (remote, hybrid, or on-site)',
+      'Dual Higher Diplomas in Software Engineering (DAW + DAM)',
+      'Immediate availability & full mobility',
+      'Focused on performance, DX, and UI design systems',
+    ],
   },
 
   projects: [
     {
-      title: "Undercut F1",
+      title: 'Undercut F1',
       description:
-        "Dashboard de telemetría y tiempos de Fórmula 1 en tiempo real con sector timings, deltas entre pilotos y mapas dinámicos de circuitos.",
+        'Dashboard de telemetría y cronometraje de Fórmula 1 en tiempo real con tiempos por sector, deltas entre pilotos, compuestos y mapas vectoriales dinámicos de cada circuito.',
       descriptionEn:
-        "Real-time Formula 1 telemetry dashboard featuring sector timings, live driver deltas, tire compound analysis, and dynamic circuit track maps.",
+        'Real-time Formula 1 telemetry and timing dashboard featuring sector splits, live driver deltas, tire stint tracking, and dynamic SVG circuit maps.',
       challenge:
-        "Procesar y calcular diferencias de tiempos (deltas) y telemetría de 20 monoplazas en intervalos de milisegundos sin provocar bloqueos en el hilo de renderizado de React ni caída de framerate en pantallas de alta tasa de refresco.",
+        'Procesar diferencias de tiempos (deltas) y telemetría de 20 monoplazas en milisegundos sin bloquear el hilo principal de React ni perder fluidez en pantallas de 120 Hz.',
       challengeEn:
-        "Process and compute real-time telemetry deltas across 20 race cars in millisecond intervals without blocking React's render thread or dropping frame rates on high-refresh displays.",
+        'Process millisecond telemetry deltas across 20 race cars without blocking React’s main render thread or dropping frames on 120 Hz displays.',
       solution:
-        "Se desacopló la ingesta de telemetría del árbol visual mediante transformadores de datos puros y actualizaciones por lotes. Se implementó memoización selectiva de sectores y cálculo de deltas con precisión temporal flotante.",
+        'Desacoplamiento de la ingesta de telemetría mediante transformadores puros, actualizaciones por lotes y memoización selectiva de filas y sectores.',
       solutionEn:
-        "Decoupled telemetry ingestion from the visual component tree using pure data transformers and batched updates. Implemented selective sector memoization and high-precision floating time delta calculations.",
+        'Decoupled telemetry ingestion using pure data transformers, batched state updates, and selective row/sector memoization.',
       architecturePoints: [
-        "Ingesta y normalización de telemetría en tiempo real",
-        "Virtualización y memoización de tablas de cronometraje",
-        "Mapas de circuito vectoriales dinámicos con trazada activa"
+        'Ingesta y normalización de telemetría en tiempo real',
+        'Memoización selectiva de tablas de cronometraje',
+        'Mapas vectoriales SVG dinámicos con trazada activa',
       ],
       architecturePointsEn: [
-        "Real-time telemetry ingestion and normalization",
-        "Virtualized and memoized timing sector tables",
-        "Dynamic SVG circuit maps with live track positioning"
+        'Real-time telemetry ingestion and normalization',
+        'Selective memoization across live timing tables',
+        'Dynamic SVG circuit maps with active track sectors',
       ],
-      logo: "/undercut.svg",
-      linkText: "Código GitHub",
-      link: "https://github.com/alehinarejos/Undercut-F1",
-      demoUrl: "https://undercut-f1-live.vercel.app/",
-      previewImage: "/previews/undercut-f1-real.png",
-      tech: ["React", "TypeScript", "Vite", "Tailwind CSS"],
-      category: "FRONT_END",
-      role: "CREADOR / DEV",
-      featured: true
+      logo: '/undercut.svg',
+      linkText: 'Código GitHub',
+      link: 'https://github.com/alehinarejos/Undercut-F1',
+      demoUrl: 'https://undercut-f1-live.vercel.app/',
+      previewImage: '/previews/undercut-f1-real.png',
+      mockupType: 'browser',
+      tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
+      category: 'FRONT_END',
+      role: 'Creador & Frontend Lead',
+      roleEn: 'Creator & Frontend Lead',
+      featured: true,
     },
     {
-      title: "InfoEdu CV",
+      title: 'InfoEdu CV',
       description:
-        "Buscador interactivo de centros educativos y formación profesional en la Comunitat Valenciana con mapas dinámicos y geolocalización.",
+        'Plataforma full-stack de búsqueda y geolocalización de más de 1.000 centros educativos y ciclos de FP en la Comunitat Valenciana con mapas interactivos.',
       descriptionEn:
-        "Interactive finder for educational institutions and vocational training centers in the Valencian Community with dynamic maps and geolocation.",
+        'Full-stack search and geolocation platform indexing over 1,000 schools and vocational training centers across the Valencian Community with interactive maps.',
       challenge:
-        "Renderizar más de 1.000 colegios, institutos y centros educativos en mapas interactivos de Leaflet en dispositivos móviles sin saturar la memoria ni ralentizar el filtrado de datos.",
+        'Renderizar y filtrar +1.000 centros georreferenciados sobre mapas Leaflet en dispositivos móviles sin agotar la memoria ni introducir latencia al escribir.',
       challengeEn:
-        "Render over 1,000 schools, colleges, and training centers on interactive Leaflet maps on mobile devices without exhausting memory or lagging multi-attribute filtering.",
+        'Render and filter 1,000+ geolocated institutions on interactive Leaflet maps on mobile devices without memory spikes or input lag.',
       solution:
-        "Implementación de clusterización espacial de marcadores (Marker Clustering), carga bajo demanda de coordenadas y debounce reactivo en los filtros por municipio, modalidad y nivel formativo.",
+        'Clusterización espacial de marcadores, carga diferida de capas cartográficas y motor de filtrado multicriterio indexado en memoria con debounce reactivo.',
       solutionEn:
-        "Implemented geospatial marker clustering, on-demand coordinate fetching, and reactive debouncing across multi-criteria filters (municipality, degree, modality).",
+        'Implemented spatial marker clustering, lazy map layer hydration, and an indexed in-memory multi-criteria filter engine with reactive debouncing.',
       architecturePoints: [
-        "Clusterización geoespacial optimizada para dispositivos de gama baja",
-        "Filtrado instantáneo en memoria sin latencia de red",
-        "Integración fluida con OpenStreetMap y geolocalización del navegador"
+        'Clusterización geoespacial optimizada para móvil',
+        'Filtrado multicriterio instantáneo (provincia, titularidad, ciclo)',
+        'Arquitectura Next.js con SSR/SSG y OpenStreetMap',
       ],
       architecturePointsEn: [
-        "Geospatial clustering optimized for low-end devices",
-        "Zero-latency in-memory multi-attribute filtering",
-        "Seamless OpenStreetMap and browser geolocation integration"
+        'Mobile-optimized geospatial marker clustering',
+        'Zero-latency multi-criteria search (province, ownership, degree)',
+        'Next.js architecture integrating OpenStreetMap & browser geolocation',
       ],
-      logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg",
-      linkText: "Código GitHub",
-      link: "https://github.com/alehinarejos/infoeducv",
-      demoUrl: "https://info-edu-cv.vercel.app",
-      previewImage: "/previews/infoedu-cv-real.png",
-      tech: ["Next.js", "Tailwind CSS", "Leaflet", "TypeScript"],
-      category: "FRONT_END",
-      role: "CREADOR / DEV",
-      featured: true
+      logo: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg',
+      linkText: 'Código GitHub',
+      link: 'https://github.com/alehinarejos/infoeducv',
+      demoUrl: 'https://info-edu-cv.vercel.app',
+      previewImage: '/previews/infoedu-cv-real.png',
+      mockupType: 'browser',
+      tech: ['Next.js', 'TypeScript', 'Leaflet', 'Tailwind CSS'],
+      category: 'FULL_STACK',
+      role: 'Arquitectura & Full-Stack',
+      roleEn: 'Architecture & Full-Stack',
+      featured: true,
     },
     {
-      title: "Notify My World Cup 2026",
+      title: 'Dopamine Lock',
       description:
-        "Aplicación web interactiva para seguir el calendario oficial de la Copa Mundial FIFA 2026, simular resultados, calcular clasificaciones y programar recordatorios.",
+        'Aplicación nativa para iOS en SwiftUI diseñada para reducir la adicción a pantallas mediante bloqueo inteligente de apps, temporizadores de foco y refuerzo positivo.',
       descriptionEn:
-        "Interactive web application to track the FIFA World Cup 2026 schedule, simulate bracket outcomes, calculate group standings, and schedule match notifications.",
+        'Native iOS application built in SwiftUI to curb screen addiction through smart app shielding, focus timers, and positive habit reinforcement.',
       challenge:
-        "Gestionar el nuevo formato ampliado de 48 selecciones con cruces dinámicos de mejores terceros y simulación en tiempo real garantizando persistencia local inmediata y cero inconsistencias de estado.",
+        'Implementar escudos de bloqueo y control de tiempo de uso reales en iOS respetando estrictamente el Sandbox, FamilyControls y la privacidad local de Apple.',
       challengeEn:
-        "Handle the expanded 48-team FIFA format with complex dynamic best-third-place knockout pairings and real-time simulation while guaranteeing local persistence and zero state desync.",
+        'Implement system-level app shielding and usage budgets on iOS while complying 100% with Apple’s Sandbox, FamilyControls, and on-device privacy rules.',
       solution:
-        "Diseño de un motor determinista de cálculo de cuadros en TypeScript puro con caché en LocalStorage y reactividad en tiempo real en React 19.",
+        'Integración nativa con Screen Time API / DeviceActivity, concurrencia estructurada en Swift y persistencia cifrada 100% en el dispositivo.',
       solutionEn:
-        "Engineered a deterministic tournament bracket resolution engine in pure TypeScript with LocalStorage caching and instant React 19 state dispatch.",
+        'Integrated Apple Screen Time & DeviceActivity APIs with Swift structured concurrency and encrypted on-device persistence.',
       architecturePoints: [
-        "Motor de resolución de llaves y clasificaciones determinista",
-        "Caché offline reactiva sin necesidad de login",
-        "Diseño adaptativo con arquitectura de componentes modular"
+        'Interfaz declarativa nativa en SwiftUI + Swift Concurrency',
+        'Integración con Screen Time API / DeviceActivity',
+        'Privacidad total on-device y respuesta háptica',
       ],
       architecturePointsEn: [
-        "Deterministic tournament bracket calculation engine",
-        "Offline-ready reactive caching requiring no authentication",
-        "Responsive glassmorphism UI with modular components"
+        'Declarative native SwiftUI + Swift Concurrency architecture',
+        'System-level Screen Time & DeviceActivity integration',
+        'Zero-cloud on-device privacy with haptic feedback',
       ],
-      logo: "/notifymyworldcup.svg",
-      linkText: "Código GitHub",
-      link: "https://github.com/alehinarejos/NotifyMyWorldCup",
-      demoUrl: "https://notify-my-world-cup.vercel.app/",
-      previewImage: "/previews/worldcup-2026-real.png",
-      tech: ["React 19", "TypeScript", "Vite", "Vanilla CSS", "Lucide React"],
-      category: "FRONT_END",
-      role: "CREADOR / DEV",
-      featured: true
+      logo: 'https://images.icon-icons.com/2699/PNG/512/swift_logo_icon_168770.png',
+      linkText: 'Código GitHub',
+      link: 'https://github.com/alehinarejos/dopamine-blocker',
+      previewImage: '/previews/dopamine-lock-real.png',
+      mockupType: 'iphone',
+      tech: ['Swift', 'SwiftUI', 'Screen Time API', 'iOS SDK'],
+      category: 'MÓVIL_IOS',
+      role: 'Diseñador & iOS Developer',
+      roleEn: 'Designer & iOS Developer',
+      featured: true,
     },
     {
-      title: "Dopamine Lock",
+      title: 'Notify My World Cup 2026',
       description:
-        "Aplicación nativa para iOS diseñada para combatir la adicción a las pantallas mediante refuerzo positivo, retos de entrenamiento y temporizadores de foco.",
+        'Simulador en tiempo real y planificador interactivo del Mundial FIFA 2026 con motor de cruces de 48 selecciones, exportación `.ics` y alertas web.',
       descriptionEn:
-        "Native iOS application designed to mitigate screen addiction through positive reinforcement, training challenges, and focus blocking timers.",
+        'Real-time simulator and match planner for the 48-team FIFA World Cup 2026 featuring deterministic bracket resolution, `.ics` calendar sync, and web alerts.',
       challenge:
-        "Implementar bloqueo y control de límites de uso de aplicaciones en iOS cumpliendo con las estrictas directivas de Sandbox y privacidad del ecosistema de Apple.",
+        'Modelar el nuevo reglamento FIFA de 48 selecciones con resolución dinámica de los 8 mejores terceros y sincronización de alertas sin necesidad de cuenta.',
       challengeEn:
-        "Implement app shielding and screen time restriction policies on iOS while fully adhering to Apple's strict Privacy, Sandboxing, and FamilyControls guidelines.",
+        'Model the expanded 48-team FIFA tournament rules with dynamic best-third-place knockout resolution and zero-login calendar/alert persistence.',
       solution:
-        "Integración con Screen Time API / DeviceActivity framework y persistencia local cifrada en el dispositivo con arquitectura declarativa en SwiftUI.",
+        'Motor determinista en TypeScript puro para cálculo instantáneo de tablas y llaves, generación de calendarios `.ics` en cliente y estado persistente.',
       solutionEn:
-        "Integrated Screen Time API and DeviceActivity framework with local encrypted on-device persistence and declarative SwiftUI state management.",
+        'Built a pure TypeScript deterministic bracket engine, client-side `.ics` generator for Apple/Google/Outlook calendars, and LocalStorage persistence.',
       architecturePoints: [
-        "Arquitectura nativa con SwiftUI y Swift Concurrency",
-        "Cumplimiento 100% de normativas de privacidad de Apple",
-        "Diseño sensorial háptico y retroalimentación interactiva"
+        'Motor determinista de clasificación y cruces de 48 equipos',
+        'Exportación nativa `.ics` y notificaciones locales del navegador',
+        'Simulador de jornada en vivo libre de latencia',
       ],
       architecturePointsEn: [
-        "Native SwiftUI architecture with Swift Concurrency",
-        "100% compliance with Apple privacy and sandbox guidelines",
-        "Haptic sensory feedback and interactive micro-animations"
+        'Deterministic 48-team standings and knockout engine',
+        'Client-side `.ics` calendar export & browser notifications',
+        'Zero-latency live matchday simulation mode',
       ],
-      logo: "https://images.icon-icons.com/2699/PNG/512/swift_logo_icon_168770.png",
-      linkText: "Código GitHub",
-      link: "https://github.com/alehinarejos/dopamine-blocker",
-      previewImage: "/previews/dopamine-lock-real.png",
-      tech: ["Swift", "SwiftUI", "iOS SDK"],
-      category: "MÓVIL_IOS",
-      role: "DISEÑADOR / DEV",
-      featured: true
+      logo: '/notifymyworldcup.svg',
+      linkText: 'Código GitHub',
+      link: 'https://github.com/alehinarejos/NotifyMyWorldCup',
+      demoUrl: 'https://notify-my-world-cup.vercel.app/',
+      previewImage: '/previews/worldcup-2026-real.png',
+      mockupType: 'browser',
+      tech: ['React 19', 'TypeScript', 'Vite', 'ICS Calendar'],
+      category: 'FULL_STACK',
+      role: 'Creador & Full-Stack Dev',
+      roleEn: 'Creator & Full-Stack Dev',
+      featured: true,
     },
     {
-      title: "Calculadora de propinas",
+      title: 'Calorie & Macro Tracker',
       description:
-        "Herramienta web ágil de cálculo y desglose automático de consumo y propinas con reactividad instantánea.",
+        'Aplicación reactiva para seguimiento de balance energético, distribución de macronutrientes y registro de entrenamiento con persistencia local.',
       descriptionEn:
-        "Agile web utility for calculating tip distribution and consumption splits with real-time reactive feedback.",
-      challenge:
-        "Cálculo continuo en milisegundos con redondeo monetario exacto libre de errores de coma flotante de JavaScript.",
-      challengeEn:
-        "Continuous sub-millisecond recalculation with exact monetary currency rounding free of JavaScript floating-point quirks.",
-      solution:
-        "Aritmética basada en enteros decimales y tipado estricto en TypeScript para una experiencia inmediata y sin lag.",
-      solutionEn:
-        "Implemented integer-based cents arithmetic and strict TypeScript contracts for immediate zero-lag calculation.",
-      architecturePoints: [
-        "Aritmética monetaria precisa libre de errores de punto flotante",
-        "Interfaz intuitiva de un solo toque"
-      ],
-      architecturePointsEn: [
-        "Precise currency math free of floating-point inaccuracies",
-        "Single-touch reactive input flow"
-      ],
-      logo: "https://cdn.jsdelivr.net/npm/programming-languages-logos/src/typescript/typescript.png",
-      linkText: "Código GitHub",
-      link: "https://github.com/alehinarejos/calculadora_propinas",
-      previewImage: "/previews/tips-calculator.jpg",
-      tech: ["React", "TypeScript", "TailwindCSS"],
-      category: "FRONT_END",
-      role: "CREADOR / DEV"
+        'Reactive nutrition and workout tracker calculating caloric deficit/surplus and macronutrient splits with persistent session storage.',
+      logo: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg',
+      linkText: 'Código GitHub',
+      link: 'https://github.com/alehinarejos/calorie-tracker',
+      demoUrl: 'https://calorie-tracker-peach.vercel.app',
+      previewImage: '/previews/calorie-tracker-real.png',
+      mockupType: 'browser',
+      tech: ['React', 'TypeScript', 'useReducer', 'Tailwind CSS'],
+      category: 'FRONT_END',
+      role: 'Frontend Developer',
+      roleEn: 'Frontend Developer',
+      featured: false,
     },
     {
-      title: "Calorie Tracker",
+      title: 'Split & Tip Calculator',
       description:
-        "Aplicación web de control y seguimiento de balance calórico, ingesta de macronutrientes y actividad física.",
+        'Calculadora instantánea de consumo compartido y propinas con aritmética entera libre de errores de coma flotante.',
       descriptionEn:
-        "Web tracker for monitoring caloric surplus/deficit, macronutrient intake breakdown, and physical exercise logs.",
-      challenge:
-        "Gestión de estado mutable complejo con múltiples inputs de nutrientes asegurando persistencia entre sesiones.",
-      challengeEn:
-        "Complex mutable state management across multiple nutrient inputs ensuring persistence between sessions.",
-      solution:
-        "Uso de reducers personalizados y validación estricta de esquemas de datos con TypeScript y almacenamiento local.",
-      solutionEn:
-        "Leveraged custom state reducers and strict TypeScript schema validation backed by LocalStorage persistence.",
-      architecturePoints: [
-        "Cálculo de macros con actualización inmediata",
-        "Persistencia automática en LocalStorage"
-      ],
-      architecturePointsEn: [
-        "Instant recalculation of calories and macronutrients",
-        "Automated LocalStorage session persistence"
-      ],
-      logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg",
-      linkText: "Código GitHub",
-      link: "https://github.com/alehinarejos/calorie-tracker",
-      demoUrl: "https://calorie-tracker-peach.vercel.app",
-      previewImage: "/previews/calorie-tracker-real.png",
-      tech: ["React", "TypeScript", "TailwindCSS"],
-      category: "FRONT_END",
-      role: "CREADOR / DEV"
+        'Instant bill-splitting and tip utility engineered with cents-based integer math to avoid JavaScript floating-point rounding errors.',
+      logo: 'https://cdn.jsdelivr.net/npm/programming-languages-logos/src/typescript/typescript.png',
+      linkText: 'Código GitHub',
+      link: 'https://github.com/alehinarejos/calculadora_propinas',
+      previewImage: '/previews/tips-calculator.jpg',
+      mockupType: 'browser',
+      tech: ['React', 'TypeScript', 'Tailwind CSS'],
+      category: 'FRONT_END',
+      role: 'Frontend Developer',
+      roleEn: 'Frontend Developer',
+      featured: false,
     },
-    {
-      title: "Portfolio Liquid Glass",
-      description:
-        "Portafolio interactivo con diseño Liquid Glass, tema en tiempo real, dossier de CV descargable y paleta de comandos ⌘K.",
-      descriptionEn:
-        "Interactive portfolio with Liquid Glass design, live theme switcher, downloadable CV dossier, and ⌘K command palette.",
-      challenge:
-        "Conseguir un efecto de vidrio líquido de alto impacto (glassmorphism con saturación y desenfoque dinámico) manteniendo 60 FPS estables.",
-      challengeEn:
-        "Achieve a high-impact liquid glass aesthetic with dynamic saturation and backdrop filters while maintaining solid 60 FPS.",
-      solution:
-        "Aceleración por GPU mediante transformaciones CSS3 3D, separación de capas de render y tipografía optimizada.",
-      solutionEn:
-        "Leveraged GPU compositing via 3D transforms, layer isolation, and Apple-grade typography stacks.",
-      architecturePoints: [
-        "Motor de luz ambiental animado por hardware",
-        "Paleta de comandos ⌘K con atajos de teclado globales",
-        "Internacionalización nativa en tiempo real (ES / EN)"
-      ],
-      architecturePointsEn: [
-        "Hardware-accelerated ambient lighting engine",
-        "Global keyboard shortcut ⌘K command menu",
-        "Real-time client-side internationalization (ES / EN)"
-      ],
-      logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg",
-      linkText: "Código GitHub",
-      link: "https://github.com/alehinarejos/portfolio-alehinarejos",
-      demoUrl: "https://portfolio-alehinarejos.vercel.app",
-      previewImage: "/previews/portfolio-glass-real.png",
-      tech: ["React 19", "TypeScript", "Vite", "Liquid Glass CSS"],
-      category: "FULL_STACK",
-      role: "DISEÑADOR / DEV"
-    }
   ],
 
   education: [
     {
-      date: "09/2025 - 06/2026",
-      title: "Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)",
-      subtitle: "Florida Universitària, Valencia",
-      description: "Desarrollo de Aplicaciones Multiplataforma, Web Page, Digital/Multimedia and Information Resources Design.",
-      descriptionEn: "Higher National Diploma in Cross-Platform Software Development, Web Page, Digital/Multimedia and Information Resources Design."
+      date: '09/2025 - 06/2026',
+      title: 'CFGS en Desarrollo de Aplicaciones Multiplataforma (DAM)',
+      titleEn: 'HND in Cross-Platform Application Development (DAM)',
+      subtitle: 'Florida Universitària · Valencia',
+      description:
+        'Arquitectura de software multiplataforma, desarrollo móvil nativo, concurrencia, acceso a datos e interfaces avanzadas.',
+      descriptionEn:
+        'Cross-platform software architecture, native mobile engineering, concurrency, data access layers, and modern UI systems.',
     },
     {
-      date: "2022 - 2024",
-      title: "Técnico Superior en Desarrollo de Aplicaciones Web (DAW)",
-      subtitle: "IES CONSELLERIA, Valencia",
-      description: "Desarrollo de Aplicaciones Web: JavaScript, PHP, MySQL, arquitectura MVC, desarrollo front-end y back-end.",
-      descriptionEn: "Higher National Diploma in Web Application Development: JavaScript, PHP, MySQL, MVC architecture, frontend and backend development."
+      date: '2022 - 2024',
+      title: 'CFGS en Desarrollo de Aplicaciones Web (DAW)',
+      titleEn: 'HND in Web Application Development (DAW)',
+      subtitle: 'IES Conselleria · Valencia',
+      description:
+        'Ingeniería web full-stack: JavaScript moderno, PHP/Laravel, bases de datos SQL, patrones MVC y despliegue de aplicaciones.',
+      descriptionEn:
+        'Full-stack web engineering: modern JavaScript, PHP/Laravel, relational SQL databases, MVC architecture, and web deployment.',
     },
     {
-      date: "09/2019 - 06/2021",
-      title: "Bachillerato - Modalidad Tecnologías Científicas",
-      subtitle: "Colegio Santísima Trinidad, Valencia",
-      description: "Bachillerato con especialización en ciencias y tecnologías científicas.",
-      descriptionEn: "High School Diploma, Scientific and Technological curriculum."
-    }
+      date: '2019 - 2021',
+      title: 'Bachillerato de Ciencias y Tecnología',
+      titleEn: 'Scientific & Technological Baccalaureate',
+      subtitle: 'Colegio Santísima Trinidad · Valencia',
+      description: 'Especialización científico-tecnológica con base matemática y computacional.',
+      descriptionEn: 'STEM-focused curriculum with strong foundations in mathematics and computing.',
+    },
   ],
 
   certifications: [
     {
-      date: "Certificación Oficial",
-      title: "AWS Technical Essentials",
-      issuer: "Amazon Web Services (AWS)",
-      badge: "AWS",
-      category: "Cloud & Infraestructura",
-      categoryEn: "Cloud & Infrastructure",
-      description: "Fundamentos de computación en la nube, infraestructura, bases de datos y seguridad en AWS.",
-      descriptionEn: "Cloud computing fundamentals, infrastructure, cloud databases, and security on AWS."
+      date: 'Certificación Oficial',
+      dateEn: 'Official Credential',
+      title: 'AWS Technical Essentials',
+      issuer: 'Amazon Web Services',
+      badge: 'AWS CLOUD',
+      category: 'Cloud & Infraestructura',
+      categoryEn: 'Cloud & Infrastructure',
+      description:
+        'Arquitectura en la nube, cómputo EC2/Lambda, almacenamiento, bases de datos gestionadas y seguridad IAM en AWS.',
+      descriptionEn:
+        'Cloud architecture fundamentals, compute, storage, managed databases, and IAM security best practices on AWS.',
     },
     {
-      date: "Certificación Oficial",
-      title: "MTA: HTML5 Application Development Fundamentals",
-      issuer: "Microsoft",
-      badge: "MICROSOFT",
-      category: "Frontend & Web Architecture",
-      categoryEn: "Frontend & Web Architecture",
-      description: "Certificación oficial de Microsoft en desarrollo de aplicaciones web con HTML5, CSS3 y JavaScript.",
-      descriptionEn: "Official Microsoft certification in web application development using HTML5, CSS3, and JavaScript."
+      date: 'Certificación Oficial',
+      dateEn: 'Official Credential',
+      title: 'MTA: HTML5 Application Development Fundamentals',
+      issuer: 'Microsoft',
+      badge: 'MICROSOFT',
+      category: 'Arquitectura Frontend',
+      categoryEn: 'Frontend Architecture',
+      description:
+        'Acreditación oficial de Microsoft en ciclo de vida de aplicaciones web HTML5, APIs del navegador, CSS3 y JavaScript.',
+      descriptionEn:
+        'Official Microsoft credential covering HTML5 application lifecycle, browser APIs, modern CSS3, and JavaScript.',
     },
     {
-      date: "Certificación Oficial",
-      title: "MTA: Introduction to Programming Using HTML and CSS",
-      issuer: "Microsoft",
-      badge: "MICROSOFT",
-      category: "Fundamentos de Software",
-      categoryEn: "Software Fundamentals",
-      description: "Certificación oficial de Microsoft en fundamentos de programación web con HTML y CSS.",
-      descriptionEn: "Official Microsoft certification in web programming fundamentals using HTML and CSS."
+      date: 'Certificación Oficial',
+      dateEn: 'Official Credential',
+      title: 'MTA: Introduction to Programming Using HTML & CSS',
+      issuer: 'Microsoft',
+      badge: 'MICROSOFT',
+      category: 'Fundamentos Web',
+      categoryEn: 'Web Fundamentals',
+      description:
+        'Acreditación oficial de Microsoft en semántica estructural, accesibilidad web y maquetación adaptable.',
+      descriptionEn:
+        'Official Microsoft credential in semantic markup, web accessibility standards, and responsive layout engineering.',
     },
     {
-      date: "Certificación Oficial",
-      title: "Artificial Intelligence Fundamentals",
-      issuer: "Certificación Profesional",
-      badge: "AI FUNDAMENTALS",
-      category: "Machine Learning & AI",
-      categoryEn: "Machine Learning & AI",
-      description: "Fundamentos de inteligencia artificial, modelos de machine learning y conceptos de aprendizaje automático.",
-      descriptionEn: "Fundamentals of Artificial Intelligence, core machine learning models, and practical AI applications."
+      date: 'Certificación Oficial',
+      dateEn: 'Official Credential',
+      title: 'Artificial Intelligence Fundamentals',
+      issuer: 'Certificación Profesional',
+      badge: 'AI & ML',
+      category: 'Inteligencia Artificial',
+      categoryEn: 'Artificial Intelligence',
+      description:
+        'Modelos de aprendizaje automático, redes neuronales e integración práctica de capacidades de IA en productos digitales.',
+      descriptionEn:
+        'Machine learning foundations, neural models, and practical integration of AI capabilities into software products.',
     },
     {
-      date: "Especialización Técnica",
-      title: "React - Guía definitiva: hooks router redux next +Proyectos",
-      issuer: "Udemy",
-      badge: "UDEMY",
-      category: "Ecosistema React & Next.js",
-      categoryEn: "React Ecosystem & Next.js",
-      description: "Especialización avanzada en React: custom hooks, react-router, Redux, Next.js y desarrollo de aplicaciones de producción.",
-      descriptionEn: "Advanced React specialization: custom hooks, routing, Redux, Next.js, and production web applications."
-    }
+      date: 'Especialización Técnica',
+      dateEn: 'Technical Specialization',
+      title: 'React Avanzado: Hooks, Router, Redux & Next.js',
+      issuer: 'Udemy Engineering',
+      badge: 'REACT / NEXT',
+      category: 'Ecosistema React',
+      categoryEn: 'React Ecosystem',
+      description:
+        'Patrones avanzados de estado, custom hooks, renderizado híbrido con Next.js y arquitectura de aplicaciones en producción.',
+      descriptionEn:
+        'Advanced state patterns, custom hooks, hybrid SSR/SSG rendering with Next.js, and production React architecture.',
+    },
   ],
 
   experience: [
     {
-      date: "02/2024 - 03/2025",
-      title: "Desarrollador de full stack / Full Stack Developer",
-      company: "DIGITAL VALUE S.L, Valencia (1 año 2 meses)",
+      date: '02/2024 — 03/2025',
+      title: 'Full-Stack Developer',
+      titleEn: 'Full-Stack Developer',
+      company: 'DIGITAL VALUE S.L. · Valencia (1 año 2 meses)',
+      companyEn: 'DIGITAL VALUE S.L. · Valencia (1 yr 2 mos)',
+      highlightsMetrics: ['-20% Tiempo de carga', '+30% Velocidad de entrega', 'APIs REST & MVC'],
+      highlightsMetricsEn: ['-20% Load time', '+30% Delivery speed', 'REST APIs & MVC'],
       description:
-        "• Desarrollé y desplegué ecosistemas web escalables con JavaScript (Mithril.js/React.js), WordPress y Drupal, reduciendo ~20% los tiempos de carga.\n• Diseñé sistemas de componentes y plantillas reutilizables, acelerando ~30% la entrega de nuevos productos digitales.\n• Integré APIs REST bajo arquitectura MVC para automatizar flujos de datos entre sistemas.\n• Utilicé Angular JS y Grunt para optimizar el flujo de trabajo front-end.",
+        '• Desarrollé y desplegué ecosistemas web escalables con JavaScript (React.js / Mithril.js), WordPress y Drupal, reduciendo ~20% los tiempos de carga.\n• Diseñé librerías de componentes y plantillas modulares reutilizables, acelerando ~30% la entrega de nuevos productos digitales.\n• Integré APIs REST bajo arquitectura MVC para automatizar flujos de datos entre plataformas.\n• Mantuve y optimicé pipelines front-end existentes con AngularJS y herramientas de automatización.',
       descriptionEn:
-        "• Developed and deployed scalable web ecosystems with JavaScript (Mithril.js/React.js), WordPress, and Drupal, reducing ~20% load times.\n• Designed modular UI component systems and templates, accelerating digital product delivery times by ~30%.\n• Integrated REST APIs under MVC architecture to automate data flows between systems.\n• Leveraged AngularJS and Grunt to optimize the front-end development workflow."
-    }
+        '• Built and deployed scalable web ecosystems using JavaScript (React.js / Mithril.js), WordPress, and Drupal, cutting page load times by ~20%.\n• Engineered reusable UI component systems and modular templates, accelerating digital product delivery by ~30%.\n• Integrated REST APIs under MVC architectures to automate cross-system data pipelines.\n• Maintained and optimized front-end build workflows across enterprise portals.',
+    },
   ],
 
   cv: {
-    fileUrl: "/Alejandro_Hinarejos_CV.pdf",
-    fileName: "Alejandro_Hinarejos_CV.pdf",
-    fileSize: "48 KB",
-    lastUpdated: "2025 - 2026",
-    role: "Full Stack Developer | JavaScript · Java · React · PHP/Laravel · Node.js | APIs REST & MVC",
+    fileUrl: '/Alejandro_Hinarejos_CV.pdf',
+    fileName: 'Alejandro_Hinarejos_CV.pdf',
+    fileSize: '48 KB',
+    lastUpdated: '2026',
+    role: 'Alejandro Hinarejos — Dossier Curricular Completo (PDF)',
+    roleEn: 'Alejandro Hinarejos — Official Resume / CV (PDF)',
     summary:
-      "Desarrollador full stack afincado en Valencia con experiencia en DIGITAL VALUE S.L. Especializado en JavaScript, Angular, React, PHP/Laravel, Node.js, arquitecturas MVC y APIs REST. Doble titulación oficial DAM y DAW, y 5 certificaciones oficiales (AWS, Microsoft MTA y AI).",
-    badges: ["INCORPORACIÓN INMEDIATA", "VEHÍCULO PROPIO", "INGLÉS INTERMEDIO (A2)", "VALENCIA, ESPAÑA"],
-    highlights: [
-      {
-        label: "Perfil Profesional",
-        value: "Full Stack Developer (JavaScript · Java · React · PHP/Laravel · Node.js · APIs REST & MVC · WebSockets · SignalR)."
-      },
-      {
-        label: "Experiencia en Empresa",
-        value: "Desarrollador full stack en DIGITAL VALUE S.L (1 año 2 meses · Reducción ~20% tiempos de carga, aceleración ~30% entregas con componentes reutilizables)."
-      },
-      {
-        label: "Educación Oficial",
-        value: "CFGS DAM (Florida Universitària, 2025-2026) · CFGS DAW (IES CONSELLERIA, 2022-2024) · Bachillerato Científico-Tecnológico (2019-2021)."
-      },
-      {
-        label: "Certificaciones",
-        value: "AWS Technical Essentials · Microsoft MTA HTML5 · Microsoft MTA HTML/CSS · Artificial Intelligence Fundamentals · React Avanzado."
-      }
-    ]
-  }
+      'Versión oficial lista para imprimir o compartir con equipos de selección: experiencia verificada en Digital Value S.L., doble titulación DAM + DAW y 5 certificaciones técnicas.',
+    summaryEn:
+      'Print-ready official PDF resume tailored for engineering hiring teams: verified tenure at Digital Value S.L., dual HND degrees (DAM + DAW), and 5 technical certifications.',
+    badges: ['INCORPORACIÓN INMEDIATA', 'VALENCIA / REMOTO', 'VEHÍCULO PROPIO', 'DAM + DAW'],
+    badgesEn: ['IMMEDIATE START', 'VALENCIA / REMOTE', 'OWN VEHICLE', 'DUAL HND (DAM + DAW)'],
+  },
 };

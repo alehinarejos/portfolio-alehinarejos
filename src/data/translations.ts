@@ -1,15 +1,10 @@
 export type Language = 'es' | 'en';
 
 export interface Translations {
-  tagline: string;
-  roleLabel: string;
-  role: string;
-  locationLabel: string;
-  location: string;
-  coreStackLabel: string;
-  coreStack: string;
-  directContactLabel: string;
-  directContact: string;
+  statusBadge: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  emailCopyHint: string;
   theme: string;
   accent: string;
   language: string;
@@ -19,7 +14,7 @@ export interface Translations {
   downloadCv: string;
   settingsTitle: string;
   settingsClose: string;
-  
+
   // Stats
   stat1Label: string;
   stat1Detail: string;
@@ -34,6 +29,8 @@ export interface Translations {
   projectsTitle: string;
   projectsSubtitle: string;
   projectsIndex: string;
+  featuredBadge: string;
+  moreProjectsTitle: string;
   filterByStack: string;
   filterAll: string;
   filterFrontend: string;
@@ -46,41 +43,27 @@ export interface Translations {
   challengeTitle: string;
   solutionTitle: string;
   keyTechTitle: string;
-  showMore: string;
-  showLess: string;
 
-  // GitHub Section
+  // GitHub Strip
   githubTitle: string;
   githubSubtitle: string;
-  githubIndex: string;
-  githubLoading: string;
   githubPublicRepos: string;
-  githubFollowers: string;
   githubStars: string;
-  githubViewProfile: string;
-  githubLatestRepos: string;
-  githubUpdated: string;
 
   // About & Experience
   aboutTitle: string;
   aboutSubtitle: string;
+  quickFactsTitle: string;
   experienceTitle: string;
+  experienceSubtitle: string;
   educationTitle: string;
   certificationsTitle: string;
   certificationsSubtitle: string;
   certificationsIndex: string;
   dockCertifications: string;
 
-  // CV Dossier
-  cvTitle: string;
-  cvSubtitle: string;
-  cvIndex: string;
+  // CV Banner
   cvOfficialPdf: string;
-  cvQuickStats: string;
-  cvAvailability: string;
-  cvAvailabilityDetail: string;
-  cvEducationCount: string;
-  cvEducationDetail: string;
   cvDownloadBtn: string;
   cvViewBtn: string;
 
@@ -90,37 +73,28 @@ export interface Translations {
   stackFrontend: string;
   stackBackend: string;
   stackTools: string;
-  stackArchitecture: string;
+  stackCoreTag: string;
+  stackEcosystemTag: string;
 
-  // Contact
+  // Contact & Socials
   contactTitle: string;
   contactSubtitle: string;
   contactIndex: string;
   contactDirectEmail: string;
   contactCopyEmail: string;
   contactCopied: string;
-  contactOpenGmail: string;
   contactFormTitle: string;
   contactNamePlaceholder: string;
   contactEmailPlaceholder: string;
   contactMessagePlaceholder: string;
   contactSendBtn: string;
-  contactSending: string;
-  contactSuccess: string;
-  contactSuccessDetail: string;
-  contactSendAnother: string;
-
-  // Socials
   socialsTitle: string;
-  socialsIndex: string;
 
-  // Floating Dock
+  // Navigation
   dockTop: string;
   dockProjects: string;
-  dockGithub: string;
   dockAbout: string;
   dockExperience: string;
-  dockCv: string;
   dockStack: string;
   dockContact: string;
 
@@ -131,239 +105,195 @@ export interface Translations {
 
 export const translations: Record<Language, Translations> = {
   es: {
-    tagline: '[ PORTFOLIO / LIQUID GLASS EDITION 2026 ]',
-    roleLabel: 'ROL / ESPECIALIDAD',
-    role: 'Full Stack Developer',
-    locationLabel: 'UBICACIÓN',
-    location: 'Valencia, España',
-    coreStackLabel: 'STACK PRINCIPAL',
-    coreStack: 'JavaScript • React • PHP/Laravel • Node.js',
-    directContactLabel: 'CONTACTO DIRECTO',
-    directContact: 'jandrohinarejos@gmail.com',
-    theme: 'TEMA:',
-    accent: 'ACENTO:',
-    language: 'IDIOMA:',
-    commands: '⌘K / Comandos',
-    share: 'COMPARTIR',
-    copied: 'COPIADO',
-    downloadCv: 'DESCARGAR CV',
-    settingsTitle: 'PERSONALIZACIÓN & AJUSTES',
+    statusBadge: 'Disponible para incorporación inmediata · Valencia / Remoto',
+    heroPrimaryCta: 'Explorar Proyectos',
+    heroSecondaryCta: 'Descargar CV',
+    emailCopyHint: 'Clic para copiar correo',
+    theme: 'TEMA',
+    accent: 'ACENTO',
+    language: 'IDIOMA',
+    commands: 'Buscar comandos (⌘K)',
+    share: 'Compartir',
+    copied: 'Copiado',
+    downloadCv: 'Descargar CV',
+    settingsTitle: 'Apariencia & Luz',
     settingsClose: 'Cerrar',
 
     stat1Label: 'Exp. en Empresa',
-    stat1Detail: 'Digital Value (1 año 2 meses)',
-    stat2Label: 'Certificaciones',
-    stat2Detail: 'AWS, Microsoft MTA & AI',
-    stat3Label: 'Titulaciones Oficiales',
-    stat3Detail: 'CFGS DAM + CFGS DAW',
-    stat4Label: 'Disponibilidad',
-    stat4Detail: 'Incorporación inmediata',
+    stat1Detail: 'Digital Value S.L. · Valencia',
+    stat2Label: 'Proyectos & Repos',
+    stat2Detail: 'Web Apps, Mapas & iOS Nativo',
+    stat3Label: 'Certificaciones',
+    stat3Detail: 'AWS Cloud, Microsoft & IA',
+    stat4Label: 'Grados Oficiales',
+    stat4Detail: 'Doble CFGS: DAM + DAW',
 
-    projectsTitle: 'Proyectos Destacados',
-    projectsSubtitle: 'Soluciones reales en producción, arquitecturas web y aplicaciones móviles nativas',
-    projectsIndex: '[ PROYECTOS_01 ]',
-    filterByStack: 'FILTRAR POR STACK:',
-    filterAll: 'TODOS',
-    filterFrontend: 'FRONT-END',
-    filterMobile: 'MÓVIL / IOS',
-    filterFullstack: 'FULL-STACK',
+    projectsTitle: 'Proyectos Seleccionados',
+    projectsSubtitle:
+      'Casos de estudio en producción, arquitectura de interfaces de alta frecuencia y desarrollo nativo iOS',
+    projectsIndex: '[ 01 / PROYECTOS ]',
+    featuredBadge: 'CASO DE ESTUDIO',
+    moreProjectsTitle: 'Otros Proyectos y Utilidades',
+    filterByStack: 'FILTRAR:',
+    filterAll: 'Todos',
+    filterFrontend: 'Frontend',
+    filterMobile: 'iOS Nativo',
+    filterFullstack: 'Full-Stack',
     liveDemo: 'Demo en Vivo',
-    sourceCode: 'Código GitHub',
-    viewChallenge: 'Ver Reto Técnico & Arquitectura',
-    hideChallenge: 'Ocultar Reto Técnico',
-    challengeTitle: '🎯 Reto Técnico:',
-    solutionTitle: '⚡ Solución Aplicada:',
-    keyTechTitle: 'Stack clave utilizado:',
-    showMore: 'Cargar más proyectos',
-    showLess: 'Mostrar menos proyectos',
+    sourceCode: 'Código',
+    viewChallenge: 'Ver Arquitectura y Reto Técnico',
+    hideChallenge: 'Ocultar Detalles de Ingeniería',
+    challengeTitle: 'Reto de Ingeniería',
+    solutionTitle: 'Solución Arquitectónica',
+    keyTechTitle: 'Decisiones Clave',
 
-    githubTitle: 'Actividad en GitHub',
-    githubSubtitle: 'Métricas en tiempo real, repositorios activos y proyectos de código abierto',
-    githubIndex: '[ GITHUB_02 ]',
-    githubLoading: 'Sincronizando con GitHub API...',
+    githubTitle: 'Actividad Open Source en GitHub',
+    githubSubtitle: 'Repositorios públicos, distribución de lenguajes y despliegues continuos en Vercel',
     githubPublicRepos: 'Repos Públicos',
-    githubFollowers: 'Seguidores',
-    githubStars: 'Total Stars',
-    githubViewProfile: 'Ver perfil completo en GitHub',
-    githubLatestRepos: 'Últimos repositorios actualizados',
-    githubUpdated: 'Actualizado recientemente',
+    githubStars: 'Stars',
 
-    aboutTitle: 'Sobre Mí y Trayectoria',
-    aboutSubtitle: 'Enfoque práctico en arquitecturas frontend modernas y sistemas backend robustos',
-    experienceTitle: 'Experiencia Laboral',
+    aboutTitle: 'Sobre Mí',
+    aboutSubtitle: 'Perfil de ingeniería, trayectoria y filosofía de desarrollo',
+    quickFactsTitle: 'Datos Clave',
+    experienceTitle: 'Experiencia Profesional',
+    experienceSubtitle: 'Impacto medible en entornos reales de producción y formación oficial',
     educationTitle: 'Formación Académica',
-    certificationsTitle: 'Certificaciones Oficiales',
-    certificationsSubtitle: 'Acreditaciones oficiales de la industria (AWS, Microsoft, IA) y especializaciones técnicas verificadas',
-    certificationsIndex: '[ CERTIFICACIONES_05 ]',
+    certificationsTitle: 'Certificaciones y Especializaciones',
+    certificationsSubtitle:
+      'Acreditaciones técnicas verificadas en Cloud Computing, desarrollo web e Inteligencia Artificial',
+    certificationsIndex: '[ 04 / CERTIFICACIONES ]',
+    dockCertifications: 'Certificados',
 
-    cvTitle: 'Currículum Vitae',
-    cvSubtitle: 'Resumen profesional consolidado, certificaciones oficiales y experiencia laboral verificada',
-    cvIndex: '[ CURRICULUM_06 ]',
-    cvOfficialPdf: 'PDF Oficial',
-    cvQuickStats: 'Resumen del Perfil',
-    cvAvailability: '100% Inmediata',
-    cvAvailabilityDetail: 'Disponibilidad de incorporación',
-    cvEducationCount: '2 CFGS Oficiales',
-    cvEducationDetail: 'Grados Superiores DAM + DAW',
-    cvDownloadBtn: 'Descargar CV en PDF',
-    cvViewBtn: 'Abrir en nueva pestaña',
+    cvOfficialPdf: 'DOSSIER CURRICULAR PDF',
+    cvDownloadBtn: 'Descargar CV (PDF)',
+    cvViewBtn: 'Ver en pestaña nueva',
 
     stackTitle: 'Stack Tecnológico',
-    stackSubtitle: 'Herramientas, frameworks y tecnologías aplicadas en entornos reales',
-    stackFrontend: 'Frontend & UI Systems',
-    stackBackend: 'Backend, APIs & Bases de Datos',
-    stackTools: 'Herramientas, DevOps & Testing',
-    stackArchitecture: 'Arquitectura & Patrones',
+    stackSubtitle: 'Tecnologías principales de producción y herramientas del ecosistema full-stack',
+    stackFrontend: 'Frontend & UI Engineering',
+    stackBackend: 'Backend, APIs & Datos',
+    stackTools: 'Cloud, Mobile & DevOps',
+    stackCoreTag: 'CORE',
+    stackEcosystemTag: 'ECOSISTEMA',
 
-    contactTitle: 'Contacto Directo',
-    contactSubtitle: '¿Tienes una propuesta o quieres colaborar en un proyecto? Escríbeme y hablemos.',
-    contactIndex: '[ CONTACTO_08 ]',
-    contactDirectEmail: 'Correo Electrónico',
-    contactCopyEmail: 'Copiar Correo',
-    contactCopied: '¡Correo copiado!',
-    contactOpenGmail: 'Abrir en Gmail',
-    contactFormTitle: 'Enviar Mensaje Directo',
-    contactNamePlaceholder: 'Tu nombre o empresa...',
-    contactEmailPlaceholder: 'tu.email@empresa.com...',
-    contactMessagePlaceholder: 'Cuéntame sobre tu proyecto, posición o propuesta...',
+    contactTitle: 'Hablemos',
+    contactSubtitle:
+      '¿Buscas incorporar un desarrollador Full-Stack a tu equipo o lanzar un producto? Respondo en menos de 24 h.',
+    contactIndex: '[ 06 / CONTACTO ]',
+    contactDirectEmail: 'Correo Directo',
+    contactCopyEmail: 'Copiar dirección de correo',
+    contactCopied: 'Correo copiado al portapapeles',
+    contactFormTitle: 'Mensaje Directo',
+    contactNamePlaceholder: 'Tu nombre o empresa',
+    contactEmailPlaceholder: 'tu@empresa.com',
+    contactMessagePlaceholder: 'Cuéntame sobre la posición, equipo o proyecto...',
     contactSendBtn: 'Enviar Mensaje',
-    contactSending: 'Enviando...',
-    contactSuccess: '¡Mensaje recibido correctamente!',
-    contactSuccessDetail: 'Gracias por ponerte en contacto. Te responderé en menos de 24 horas.',
-    contactSendAnother: 'Enviar otro mensaje',
-
-    socialsTitle: 'Redes y Perfiles',
-    socialsIndex: '[ REDES_09 ]',
+    socialsTitle: 'Canales Directos y Perfiles',
 
     dockTop: 'Inicio',
     dockProjects: 'Proyectos',
-    dockGithub: 'GitHub',
-    dockAbout: 'Sobre mí',
-    dockExperience: 'Experiencia',
-    dockCertifications: 'Certificaciones',
-    dockCv: 'CV',
+    dockExperience: 'Trayectoria',
     dockStack: 'Stack',
+    dockAbout: 'Sobre mí',
     dockContact: 'Contacto',
 
-    footerRights: 'Alejandro Hinarejos. Todos los derechos reservados.',
-    footerStackNotice: 'Construido con React 19, TypeScript, Liquid Glass CSS & Apple Design System.'
+    footerRights: 'Alejandro Hinarejos. Diseñado y desarrollado en Valencia.',
+    footerStackNotice: 'React 19 · TypeScript · Custom WebGL LightRays Shader',
   },
   en: {
-    tagline: '[ PORTFOLIO / LIQUID GLASS EDITION 2026 ]',
-    roleLabel: 'ROLE / SPECIALITY',
-    role: 'Full Stack Developer',
-    locationLabel: 'LOCATION',
-    location: 'Valencia, Spain',
-    coreStackLabel: 'CORE STACK',
-    coreStack: 'JavaScript • React • PHP/Laravel • Node.js',
-    directContactLabel: 'DIRECT CONTACT',
-    directContact: 'jandrohinarejos@gmail.com',
-    theme: 'THEME:',
-    accent: 'ACCENT:',
-    language: 'LANGUAGE:',
-    commands: '⌘K / Commands',
-    share: 'SHARE',
-    copied: 'COPIED',
-    downloadCv: 'DOWNLOAD CV',
-    settingsTitle: 'CUSTOMIZATION & SETTINGS',
+    statusBadge: 'Available for immediate start · Valencia / Remote',
+    heroPrimaryCta: 'Explore Projects',
+    heroSecondaryCta: 'Download CV',
+    emailCopyHint: 'Click to copy email',
+    theme: 'THEME',
+    accent: 'ACCENT',
+    language: 'LANGUAGE',
+    commands: 'Search commands (⌘K)',
+    share: 'Share',
+    copied: 'Copied',
+    downloadCv: 'Download CV',
+    settingsTitle: 'Appearance & Light',
     settingsClose: 'Close',
 
-    stat1Label: 'Industry Experience',
-    stat1Detail: 'Digital Value (1 yr 2 mos)',
-    stat2Label: 'Certifications',
-    stat2Detail: 'AWS, Microsoft MTA & AI',
-    stat3Label: 'Official Degrees',
-    stat3Detail: 'HND Software (DAM + DAW)',
-    stat4Label: 'Availability',
-    stat4Detail: 'Immediate incorporation',
+    stat1Label: 'Company Tenure',
+    stat1Detail: 'Digital Value S.L. · Valencia',
+    stat2Label: 'Projects & Repos',
+    stat2Detail: 'Web Apps, GIS Maps & Native iOS',
+    stat3Label: 'Certifications',
+    stat3Detail: 'AWS Cloud, Microsoft & AI',
+    stat4Label: 'Official Degrees',
+    stat4Detail: 'Dual HND: DAM + DAW',
 
-    projectsTitle: 'Featured Projects',
-    projectsSubtitle: 'Real production solutions, modern web architectures, and native mobile applications',
-    projectsIndex: '[ PROJECTS_01 ]',
-    filterByStack: 'FILTER BY STACK:',
-    filterAll: 'ALL',
-    filterFrontend: 'FRONT-END',
-    filterMobile: 'MOBILE / IOS',
-    filterFullstack: 'FULL-STACK',
+    projectsTitle: 'Selected Projects',
+    projectsSubtitle:
+      'Production case studies, high-frequency UI architectures, and native iOS engineering',
+    projectsIndex: '[ 01 / PROJECTS ]',
+    featuredBadge: 'CASE STUDY',
+    moreProjectsTitle: 'More Projects & Utilities',
+    filterByStack: 'FILTER:',
+    filterAll: 'All',
+    filterFrontend: 'Frontend',
+    filterMobile: 'Native iOS',
+    filterFullstack: 'Full-Stack',
     liveDemo: 'Live Demo',
-    sourceCode: 'GitHub Code',
-    viewChallenge: 'View Technical Challenge & Architecture',
-    hideChallenge: 'Hide Technical Challenge',
-    challengeTitle: '🎯 Technical Challenge:',
-    solutionTitle: '⚡ Applied Solution:',
-    keyTechTitle: 'Key stack utilized:',
-    showMore: 'Load more projects',
-    showLess: 'Show fewer projects',
+    sourceCode: 'Code',
+    viewChallenge: 'View Architecture & Engineering Challenge',
+    hideChallenge: 'Hide Engineering Details',
+    challengeTitle: 'Engineering Challenge',
+    solutionTitle: 'Architectural Solution',
+    keyTechTitle: 'Key Decisions',
 
-    githubTitle: 'GitHub Activity',
-    githubSubtitle: 'Real-time telemetry, active repositories, and open source contribution flow',
-    githubIndex: '[ GITHUB_02 ]',
-    githubLoading: 'Synchronizing with GitHub API...',
+    githubTitle: 'Open Source Activity on GitHub',
+    githubSubtitle: 'Public repositories, language distribution, and continuous Vercel deployments',
     githubPublicRepos: 'Public Repos',
-    githubFollowers: 'Followers',
-    githubStars: 'Total Stars',
-    githubViewProfile: 'View full GitHub profile',
-    githubLatestRepos: 'Recently updated repositories',
-    githubUpdated: 'Updated recently',
+    githubStars: 'Stars',
 
-    aboutTitle: 'About Me & Background',
-    aboutSubtitle: 'Hands-on focus on modern frontend architectures and resilient backend systems',
-    experienceTitle: 'Work Experience',
-    educationTitle: 'Academic Background',
-    certificationsTitle: 'Official Certifications',
-    certificationsSubtitle: 'Industry-verified credentials (AWS, Microsoft, AI) and specialized engineering diplomas',
-    certificationsIndex: '[ CERTIFICATIONS_05 ]',
+    aboutTitle: 'About Me',
+    aboutSubtitle: 'Engineering profile, background, and software craft philosophy',
+    quickFactsTitle: 'Quick Facts',
+    experienceTitle: 'Professional Experience',
+    experienceSubtitle: 'Measurable production impact and official engineering degrees',
+    educationTitle: 'Academic Education',
+    certificationsTitle: 'Certifications & Credentials',
+    certificationsSubtitle:
+      'Verified industry credentials across Cloud Computing, Web Engineering, and Artificial Intelligence',
+    certificationsIndex: '[ 04 / CERTIFICATIONS ]',
+    dockCertifications: 'Certificates',
 
-    cvTitle: 'Curriculum Vitae',
-    cvSubtitle: 'Consolidated engineering profile, certified qualifications, and verified work history',
-    cvIndex: '[ RESUME_06 ]',
-    cvOfficialPdf: 'Official PDF',
-    cvQuickStats: 'Candidate Overview',
-    cvAvailability: '100% Immediate',
-    cvAvailabilityDetail: 'Availability to start',
-    cvEducationCount: '2 Higher Degrees',
-    cvEducationDetail: 'Dual HND (DAM + DAW)',
-    cvDownloadBtn: 'Download CV in PDF',
+    cvOfficialPdf: 'OFFICIAL PDF RESUME',
+    cvDownloadBtn: 'Download CV (PDF)',
     cvViewBtn: 'Open in new tab',
 
     stackTitle: 'Tech Stack',
-    stackSubtitle: 'Tools, frameworks, and languages implemented in production environments',
-    stackFrontend: 'Frontend & UI Systems',
-    stackBackend: 'Backend, APIs & Databases',
-    stackTools: 'Tooling, DevOps & Testing',
-    stackArchitecture: 'Architecture & Patterns',
+    stackSubtitle: 'Primary production technologies and full-stack ecosystem tooling',
+    stackFrontend: 'Frontend & UI Engineering',
+    stackBackend: 'Backend, APIs & Data',
+    stackTools: 'Cloud, Mobile & DevOps',
+    stackCoreTag: 'CORE',
+    stackEcosystemTag: 'ECOSYSTEM',
 
-    contactTitle: 'Direct Contact',
-    contactSubtitle: 'Have an interesting opportunity or want to collaborate? Send a message and let\'s talk.',
-    contactIndex: '[ CONTACT_08 ]',
+    contactTitle: "Let's Connect",
+    contactSubtitle:
+      'Looking to bring a Full-Stack Developer onto your team or ship a new product? I reply within 24 hours.',
+    contactIndex: '[ 06 / CONTACT ]',
     contactDirectEmail: 'Direct Email',
-    contactCopyEmail: 'Copy Email',
-    contactCopied: 'Email copied!',
-    contactOpenGmail: 'Open in Gmail',
-    contactFormTitle: 'Send Direct Message',
-    contactNamePlaceholder: 'Your name or company...',
-    contactEmailPlaceholder: 'your.email@company.com...',
-    contactMessagePlaceholder: 'Tell me about your project, opening, or proposition...',
+    contactCopyEmail: 'Copy email address',
+    contactCopied: 'Email copied to clipboard',
+    contactFormTitle: 'Direct Message',
+    contactNamePlaceholder: 'Your name or company',
+    contactEmailPlaceholder: 'you@company.com',
+    contactMessagePlaceholder: 'Tell me about the role, team, or project...',
     contactSendBtn: 'Send Message',
-    contactSending: 'Sending...',
-    contactSuccess: 'Message received successfully!',
-    contactSuccessDetail: 'Thank you for reaching out. I will reply to you within 24 hours.',
-    contactSendAnother: 'Send another message',
+    socialsTitle: 'Direct Channels & Profiles',
 
-    socialsTitle: 'Social & Profiles',
-    socialsIndex: '[ SOCIAL_09 ]',
-
-    dockTop: 'Top',
+    dockTop: 'Home',
     dockProjects: 'Projects',
-    dockGithub: 'GitHub',
-    dockAbout: 'About',
     dockExperience: 'Experience',
-    dockCertifications: 'Certifications',
-    dockCv: 'CV',
     dockStack: 'Stack',
+    dockAbout: 'About',
     dockContact: 'Contact',
 
-    footerRights: 'Alejandro Hinarejos. All rights reserved.',
-    footerStackNotice: 'Engineered with React 19, TypeScript, Liquid Glass CSS & Apple Design System.'
-  }
+    footerRights: 'Alejandro Hinarejos. Designed & engineered in Valencia.',
+    footerStackNotice: 'React 19 · TypeScript · Custom WebGL LightRays Shader',
+  },
 };
