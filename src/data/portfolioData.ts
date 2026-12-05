@@ -238,7 +238,7 @@ export const portfolioData: PortfolioData = {
       logo: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg',
       linkText: 'Código GitHub',
       link: 'https://github.com/alehinarejos/infoeducv',
-      demoUrl: 'https://info-edu-cv.vercel.app',
+      demoUrl: 'https://infoeducv.vercel.app',
       previewImage: '/previews/infoedu-cv-real.png',
       mockupType: 'browser',
       tech: ['Next.js', 'TypeScript', 'Leaflet', 'Tailwind CSS'],
