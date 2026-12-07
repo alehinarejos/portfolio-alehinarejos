@@ -94,7 +94,8 @@ function App() {
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [downloadedCV, setDownloadedCV] = useState(false);
-  const [emailForm, setEmailForm] = useState({ name: '', email: '', message: '' });
+  const [emailForm, setEmailForm] = useState({ name: '', email: '', message: '', honey: '' });
+  const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('ALL');
 
@@ -160,23 +161,57 @@ function App() {
     setTimeout(() => setDownloadedCV(false), 2500);
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (emailForm.name && emailForm.email && emailForm.message) {
-      const subject = encodeURIComponent(
-        lang === 'en'
-          ? `Portfolio Opportunity / Contact - ${emailForm.name}`
-          : `Propuesta Profesional / Contacto Portfolio - ${emailForm.name}`
-      );
-      const body = encodeURIComponent(
-        `${lang === 'en' ? 'Hi Alejandro,' : 'Hola Alejandro,'}\n\n${emailForm.name} (${emailForm.email}):\n\n${emailForm.message}`
-      );
+    if (!emailForm.name || !emailForm.email || !emailForm.message || isSending) return;
+    // Anti-spam honeypot check
+    if (emailForm.honey) return;
+
+    setIsSending(true);
+    const subjectLine =
+      lang === 'en'
+        ? `Portfolio Contact — ${emailForm.name}`
+        : `Contacto desde Portfolio — ${emailForm.name}`;
+
+    try {
+      const customEndpoint = import.meta.env.VITE_FORM_ENDPOINT as string | undefined;
+      const endpoint =
+        customEndpoint || `https://formsubmit.co/ajax/${portfolioData.main.email}`;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: emailForm.name,
+          email: emailForm.email,
+          message: emailForm.message,
+          _subject: subjectLine,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('Direct endpoint returned non-2xx');
+      }
+
       setSubmitted(true);
-      window.location.href = `mailto:${portfolioData.main.email}?subject=${subject}&body=${body}`;
-      setTimeout(() => {
-        setSubmitted(false);
-        setEmailForm({ name: '', email: '', message: '' });
-      }, 3200);
+      setEmailForm({ name: '', email: '', message: '', honey: '' });
+    } catch {
+      // Graceful fallback to Gmail Web Compose in new tab if offline or blocked by strict adblocker
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+        portfolioData.main.email
+      )}&su=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(
+        `${emailForm.name} (${emailForm.email}):\n\n${emailForm.message}`
+      )}`;
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+      setSubmitted(true);
+      setEmailForm({ name: '', email: '', message: '', honey: '' });
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -1201,58 +1236,92 @@ function App() {
           </ScrollReveal>
 
           <div className="contact-unified-grid">
-            {/* Left: Direct Form */}
+            {/* Left: Direct 1-Click AJAX Form */}
             <ScrollReveal>
               <SpotlightCard className="technical-contact-form-wrap">
-                <form onSubmit={handleFormSubmit} className="technical-contact-form">
-                  <div className="contact-form-grid">
-                    <div className="form-group-technical">
-                      <label className="form-label-technical">
-                        {lang === 'en' ? 'Name / Company' : 'Nombre o Empresa'}
-                      </label>
-                      <input
-                        type="text"
-                        className="form-input-technical"
-                        placeholder={t.contactNamePlaceholder}
-                        required
-                        value={emailForm.name}
-                        onChange={(e) => setEmailForm({ ...emailForm, name: e.target.value })}
-                      />
+                {submitted ? (
+                  <div className="contact-success-state">
+                    <div className="contact-success-icon">
+                      <CheckCircle2 size={26} />
                     </div>
-                    <div className="form-group-technical">
-                      <label className="form-label-technical">
-                        {lang === 'en' ? 'Email Address' : 'Correo Electrónico'}
-                      </label>
-                      <input
-                        type="email"
-                        className="form-input-technical"
-                        placeholder={t.contactEmailPlaceholder}
-                        required
-                        value={emailForm.email}
-                        onChange={(e) => setEmailForm({ ...emailForm, email: e.target.value })}
-                      />
-                    </div>
+                    <h3 className="contact-success-title">{t.contactSuccessTitle}</h3>
+                    <p className="contact-success-desc">{t.contactSuccessDesc}</p>
+                    <button
+                      type="button"
+                      onClick={() => setSubmitted(false)}
+                      className="hero-btn-secondary"
+                    >
+                      <span>{t.contactSendAnotherBtn}</span>
+                    </button>
                   </div>
-
-                  <div className="form-group-technical">
-                    <label className="form-label-technical">
-                      {lang === 'en' ? 'Message' : 'Mensaje o Propuesta'}
-                    </label>
-                    <textarea
-                      className="form-input-technical form-textarea-technical"
-                      placeholder={t.contactMessagePlaceholder}
-                      required
-                      rows={4}
-                      value={emailForm.message}
-                      onChange={(e) => setEmailForm({ ...emailForm, message: e.target.value })}
+                ) : (
+                  <form onSubmit={handleFormSubmit} className="technical-contact-form">
+                    {/* Hidden anti-spam honeypot */}
+                    <input
+                      type="text"
+                      name="_honey"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      style={{ display: 'none' }}
+                      value={emailForm.honey}
+                      onChange={(e) => setEmailForm({ ...emailForm, honey: e.target.value })}
                     />
-                  </div>
+                    <div className="contact-form-grid">
+                      <div className="form-group-technical">
+                        <label className="form-label-technical">
+                          {lang === 'en' ? 'Name / Company' : 'Nombre o Empresa'}
+                        </label>
+                        <input
+                          type="text"
+                          className="form-input-technical"
+                          placeholder={t.contactNamePlaceholder}
+                          required
+                          disabled={isSending}
+                          value={emailForm.name}
+                          onChange={(e) => setEmailForm({ ...emailForm, name: e.target.value })}
+                        />
+                      </div>
+                      <div className="form-group-technical">
+                        <label className="form-label-technical">
+                          {lang === 'en' ? 'Email Address' : 'Correo Electrónico'}
+                        </label>
+                        <input
+                          type="email"
+                          className="form-input-technical"
+                          placeholder={t.contactEmailPlaceholder}
+                          required
+                          disabled={isSending}
+                          value={emailForm.email}
+                          onChange={(e) => setEmailForm({ ...emailForm, email: e.target.value })}
+                        />
+                      </div>
+                    </div>
 
-                  <button type="submit" className="form-submit-technical-btn">
-                    <Send size={13} />
-                    <span>{t.contactSendBtn}</span>
-                  </button>
-                </form>
+                    <div className="form-group-technical">
+                      <label className="form-label-technical">
+                        {lang === 'en' ? 'Message' : 'Mensaje o Propuesta'}
+                      </label>
+                      <textarea
+                        className="form-input-technical form-textarea-technical"
+                        placeholder={t.contactMessagePlaceholder}
+                        required
+                        disabled={isSending}
+                        rows={4}
+                        value={emailForm.message}
+                        onChange={(e) => setEmailForm({ ...emailForm, message: e.target.value })}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSending}
+                      className="form-submit-technical-btn"
+                    >
+                      <Send size={13} />
+                      <span>{isSending ? t.contactSendingBtn : t.contactSendBtn}</span>
+                    </button>
+                  </form>
+                )}
               </SpotlightCard>
             </ScrollReveal>
 
@@ -1374,7 +1443,7 @@ function App() {
         </div>
         <div className={`toast ${submitted ? 'show' : ''}`}>
           <Check size={14} />
-          <span>{lang === 'en' ? 'Opening email client...' : 'Abriendo cliente de correo...'}</span>
+          <span>{t.contactSuccessTitle}</span>
         </div>
         <div className={`toast ${downloadedCV ? 'show' : ''}`}>
           <Check size={14} />

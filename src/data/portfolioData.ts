@@ -203,7 +203,7 @@ export const portfolioData: PortfolioData = {
       linkText: 'Código GitHub',
       link: 'https://github.com/alehinarejos/Undercut-F1',
       demoUrl: 'https://undercut-f1-live.vercel.app/',
-      previewImage: '/previews/undercut-f1-real.png',
+      previewImage: '/previews/undercut-f1-opt.jpg',
       mockupType: 'browser',
       tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
       category: 'FRONT_END',
@@ -214,13 +214,13 @@ export const portfolioData: PortfolioData = {
     {
       title: 'InfoEdu CV',
       description:
-        'Plataforma full-stack de búsqueda y geolocalización de más de 1.000 centros educativos y ciclos de FP en la Comunitat Valenciana con mapas interactivos.',
+        'Plataforma full-stack de búsqueda y geolocalización de los 3.669 centros educativos oficiales y ciclos de FP en la Comunitat Valenciana con mapas interactivos.',
       descriptionEn:
-        'Full-stack search and geolocation platform indexing over 1,000 schools and vocational training centers across the Valencian Community with interactive maps.',
+        'Full-stack search and geolocation platform indexing all 3,669 official schools and vocational training centers across the Valencian Community with interactive maps.',
       challenge:
-        'Renderizar y filtrar +1.000 centros georreferenciados sobre mapas Leaflet en dispositivos móviles sin agotar la memoria ni introducir latencia al escribir.',
+        'Renderizar y filtrar +3.600 centros georreferenciados sobre mapas Leaflet en dispositivos móviles sin agotar la memoria ni introducir latencia al escribir.',
       challengeEn:
-        'Render and filter 1,000+ geolocated institutions on interactive Leaflet maps on mobile devices without memory spikes or input lag.',
+        'Render and filter 3,600+ geolocated institutions on interactive Leaflet maps on mobile devices without memory spikes or input lag.',
       solution:
         'Clusterización espacial de marcadores, carga diferida de capas cartográficas y motor de filtrado multicriterio indexado en memoria con debounce reactivo.',
       solutionEn:
@@ -239,7 +239,7 @@ export const portfolioData: PortfolioData = {
       linkText: 'Código GitHub',
       link: 'https://github.com/alehinarejos/infoeducv',
       demoUrl: 'https://infoeducv.vercel.app',
-      previewImage: '/previews/infoedu-cv-real.png',
+      previewImage: '/previews/infoedu-cv-map.jpg',
       mockupType: 'browser',
       tech: ['Next.js', 'TypeScript', 'Leaflet', 'Tailwind CSS'],
       category: 'FULL_STACK',
@@ -310,7 +310,7 @@ export const portfolioData: PortfolioData = {
       linkText: 'Código GitHub',
       link: 'https://github.com/alehinarejos/NotifyMyWorldCup',
       demoUrl: 'https://notify-my-world-cup.vercel.app/',
-      previewImage: '/previews/worldcup-2026-real.png',
+      previewImage: '/previews/worldcup-2026-opt.jpg',
       mockupType: 'browser',
       tech: ['React 19', 'TypeScript', 'Vite', 'ICS Calendar'],
       category: 'FULL_STACK',

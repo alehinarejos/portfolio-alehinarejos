@@ -88,6 +88,10 @@ export interface Translations {
   contactEmailPlaceholder: string;
   contactMessagePlaceholder: string;
   contactSendBtn: string;
+  contactSendingBtn: string;
+  contactSuccessTitle: string;
+  contactSuccessDesc: string;
+  contactSendAnotherBtn: string;
   socialsTitle: string;
 
   // Navigation
@@ -188,6 +192,10 @@ export const translations: Record<Language, Translations> = {
     contactEmailPlaceholder: 'tu@empresa.com',
     contactMessagePlaceholder: 'Cuéntame sobre la posición, equipo o proyecto...',
     contactSendBtn: 'Enviar Mensaje',
+    contactSendingBtn: 'Enviando mensaje...',
+    contactSuccessTitle: '¡Mensaje enviado directamente!',
+    contactSuccessDesc: 'Gracias por escribir. He recibido tu mensaje en mi bandeja y te responderé en menos de 24 h.',
+    contactSendAnotherBtn: 'Enviar otro mensaje',
     socialsTitle: 'Canales Directos y Perfiles',
 
     dockTop: 'Inicio',
@@ -284,6 +292,10 @@ export const translations: Record<Language, Translations> = {
     contactEmailPlaceholder: 'you@company.com',
     contactMessagePlaceholder: 'Tell me about the role, team, or project...',
     contactSendBtn: 'Send Message',
+    contactSendingBtn: 'Sending message...',
+    contactSuccessTitle: 'Message sent directly!',
+    contactSuccessDesc: 'Thanks for reaching out. Your message landed in my inbox and I will reply within 24 hours.',
+    contactSendAnotherBtn: 'Send another message',
     socialsTitle: 'Direct Channels & Profiles',
 
     dockTop: 'Home',
